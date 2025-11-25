@@ -10,12 +10,17 @@ const Login = () => {
   const { login } = useAuth();
 
   const handleLogin = () => {
-    login().then(() => router.replace("/(app)/(tabs)/home"));
+    login({
+      email: "jarnteki@arteveldehs.be",
+      password: "test123",
+    }).then(() => router.replace("/(app)/(tabs)/home"));
   };
 
   return (
     <CenteredView>
-      <ThemedText style={{ fontFamily: Fonts.regular }}>Login screen</ThemedText>
+      <ThemedText style={{ fontFamily: Fonts.regular }}>
+        Login screen
+      </ThemedText>
       <Link href="/(auth)/register">Go to Register</Link>
       <Button onPress={handleLogin}>Login</Button>
     </CenteredView>
