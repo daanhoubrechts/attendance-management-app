@@ -52,7 +52,7 @@ const AuthProvider = ({ children }: Props) => {
   return (
     <AuthContext.Provider
       value={{
-        isInitialized: true,
+        isInitialized,
         isLoggedIn: !!auth,
         auth,
         login: handleLogin,

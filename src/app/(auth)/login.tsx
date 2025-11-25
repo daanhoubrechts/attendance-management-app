@@ -50,7 +50,11 @@ const Login = () => {
           <Logo style={styles.logo} />
 
           <ThemedText type="title" style={styles.title}>
-            Login met je account
+            Aanwezigheidsapp
+          </ThemedText>
+
+          <ThemedText style={styles.subtitle}>
+            Scan QR-codes om je aanwezigheid te registreren
           </ThemedText>
 
           {!!error && <ErrorMessage error={error} />}
@@ -109,7 +113,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
+    marginBottom: Spacing.md,
+    textAlign: "center",
+  },
+  subtitle: {
     marginBottom: Spacing["2xl"],
+    textAlign: "center",
+    opacity: 0.7,
   },
   button: {
     marginTop: Spacing.sm,

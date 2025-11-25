@@ -1,5 +1,4 @@
 import AuthProvider from "@functional/auth/AuthProvider";
-import useAuth from "@functional/auth/useAuth";
 import { ThemeProvider } from "@react-navigation/native";
 import { DefaultScreenOptions, Fonts, Theme } from "@style/theme";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -10,6 +9,8 @@ import { useEffect } from "react";
 
 SplashScreen.preventAutoHideAsync();
 
+const client = new QueryClient();
+
 export default function RootLayout() {
   const [loaded] = useFonts({
     [Fonts.regular]: require("@assets/fonts/FiraSans-Regular.ttf"),
@@ -17,7 +18,6 @@ export default function RootLayout() {
     [Fonts.bold]: require("@assets/fonts/FiraSans-Bold.ttf"),
   });
 
-  // Expo boilerplate code
   useEffect(() => {
     if (loaded) {
       SplashScreen.hideAsync();
@@ -29,30 +29,15 @@ export default function RootLayout() {
   }
 
   return (
-    <AuthProvider>
-      <AuthGate />
-    </AuthProvider>
-  );
-}
-
-const client = new QueryClient();
-
-const AuthGate = () => {
-  const { isLoggedIn } = useAuth();
-
-  return (
     <ThemeProvider value={Theme}>
       <QueryClientProvider client={client}>
-        <Stack screenOptions={{ ...DefaultScreenOptions, headerShown: false }}>
-          <Stack.Protected guard={!isLoggedIn}>
+        <AuthProvider>
+          <Stack screenOptions={{ ...DefaultScreenOptions, headerShown: false }}>
             <Stack.Screen name="(auth)" />
-          </Stack.Protected>
-
-          <Stack.Protected guard={isLoggedIn}>
             <Stack.Screen name="(app)" />
-          </Stack.Protected>
-        </Stack>
+          </Stack>
+        </AuthProvider>
       </QueryClientProvider>
     </ThemeProvider>
   );
-};
+}
