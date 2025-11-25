@@ -28,6 +28,8 @@ const AuthProvider = ({ children }: Props) => {
 
     // 2. "Watchen" -> is user nog steeds ingelogd of gewijzigd?
     API.auth.onAuthStateChange((event: AuthChangeEvent) => {
+      console.log(event);
+
       switch (event) {
         case "USER_UPDATED":
         case "TOKEN_REFRESHED":

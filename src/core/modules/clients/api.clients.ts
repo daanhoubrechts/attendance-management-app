@@ -1,7 +1,7 @@
 import { API } from "@core/network/supabase/api";
 import { Client } from "./types.clients";
 
-export const getClients = async (): Promise<Client[] | null> => {
+export const getClients = async (): Promise<Client[]> => {
   const { data } = await API.from("clients").select("*").order("name").throwOnError();
   return Promise.resolve(data);
 };
