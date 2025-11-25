@@ -6,7 +6,7 @@ type Props = {
 };
 
 const AuthProvider = ({ children }: Props) => {
-  const [isLoggedIn, setIsLoggedIn] = useState(true);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   const handleLogin = async () => {
     return Promise.resolve().then(() => setIsLoggedIn(true));
