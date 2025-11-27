@@ -9,8 +9,8 @@ export default function Index() {
   }
 
   if (isLoggedIn) {
-    return <Redirect href="/src/app/(app)/(tabs)/home" />;
+    return <Redirect href="/(app)/(tabs)/home" />;
   }
 
-  return <Redirect href="/src/app/(auth)/login" />;
+  return <Redirect href="/(auth)/login" />;
 }

@@ -10,6 +10,7 @@ import useAuth from "@functional/auth/useAuth";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Spacing } from "@style/theme";
 import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
 import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -22,9 +23,13 @@ const schema = yup.object().shape({
 
 const Login = () => {
   const { login } = useAuth();
+  const router = useRouter();
 
   const { mutate, error, isPending } = useMutation({
     mutationFn: login,
+    onSuccess: () => {
+      router.replace("/(app)/(tabs)/home");
+    },
   });
 
   const {
@@ -54,7 +59,7 @@ const Login = () => {
           </ThemedText>
 
           <ThemedText style={styles.subtitle}>
-            Scan QR-codes om je aanwezigheid te registreren
+            Check in en uit bij het lokaal met QR-codes
           </ThemedText>
 
           {!!error && <ErrorMessage error={error} />}

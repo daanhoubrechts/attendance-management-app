@@ -2,13 +2,15 @@ import { API } from "@core/network/supabase/api";
 import { Auth, CreateUserBody, LoginBody } from "./types.auth";
 
 export const registerUser = async (user: CreateUserBody) => {
-  const { email, password, ...rest } = user;
+  const { email, password, first_name, last_name } = user;
+  
   const { data, error } = await API.auth.signUp({
     email,
     password,
     options: {
       data: {
-        ...rest,
+        first_name,
+        last_name,
       },
     },
   });

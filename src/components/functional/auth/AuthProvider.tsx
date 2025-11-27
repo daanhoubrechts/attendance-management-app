@@ -27,10 +27,11 @@ const AuthProvider = ({ children }: Props) => {
     fetchAuth().finally(() => setIsInitialized(true));
 
     // 2. "Watchen" -> is user nog steeds ingelogd of gewijzigd?
-    API.auth.onAuthStateChange((event: AuthChangeEvent) => {
-      console.log(event);
+    const { data: authListener } = API.auth.onAuthStateChange((event: AuthChangeEvent) => {
+      console.log("Auth event:", event);
 
       switch (event) {
+        case "SIGNED_IN":
         case "USER_UPDATED":
         case "TOKEN_REFRESHED":
           fetchAuth();
@@ -41,6 +42,10 @@ const AuthProvider = ({ children }: Props) => {
           break;
       }
     });
+
+    return () => {
+      authListener?.subscription.unsubscribe();
+    };
   }, [fetchAuth]);
 
   const handleLogin = async (data: LoginBody) => {
