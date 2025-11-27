@@ -10,6 +10,7 @@ import useAuth from "@functional/auth/useAuth";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { Spacing } from "@style/theme";
 import { useMutation } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
 import { ScrollView, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -22,9 +23,13 @@ const schema = yup.object().shape({
 
 const Login = () => {
   const { login } = useAuth();
+  const router = useRouter();
 
   const { mutate, error, isPending } = useMutation({
     mutationFn: login,
+    onSuccess: () => {
+      router.replace("/(app)/(tabs)/home");
+    },
   });
 
   const {
@@ -50,7 +55,11 @@ const Login = () => {
           <Logo style={styles.logo} />
 
           <ThemedText type="title" style={styles.title}>
-            Login met je account
+            Aanwezigheidsapp
+          </ThemedText>
+
+          <ThemedText style={styles.subtitle}>
+            Check in en uit bij het lokaal met QR-codes
           </ThemedText>
 
           {!!error && <ErrorMessage error={error} />}
@@ -109,7 +118,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
+    marginBottom: Spacing.md,
+    textAlign: "center",
+  },
+  subtitle: {
     marginBottom: Spacing["2xl"],
+    textAlign: "center",
+    opacity: 0.7,
   },
   button: {
     marginTop: Spacing.sm,

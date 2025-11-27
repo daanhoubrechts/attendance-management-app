@@ -1,17 +1,16 @@
-import { Text, View, StyleSheet } from "react-native";
+import useAuth from "@functional/auth/useAuth";
+import { Redirect } from "expo-router";
 
 export default function Index() {
-  return (
-    <View style={styles.container}>
-      <Text>Edit app/index.tsx to edit this screen.</Text>
-    </View>
-  );
-}
+  const { isLoggedIn, isInitialized } = useAuth();
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
+  if (!isInitialized) {
+    return null;
+  }
+
+  if (isLoggedIn) {
+    return <Redirect href="/(app)/(tabs)/home" />;
+  }
+
+  return <Redirect href="/(auth)/login" />;
+}

@@ -1,60 +1,60 @@
-import { getProjects } from "@core/modules/projects/api.projects";
-import { ProjectWithClient } from "@core/modules/projects/types.projects";
-import ErrorMessage from "@design/Alert/ErrorMessage";
-import ListItem from "@design/List/ListItem";
-import LoadingIndicator from "@design/Loading/LoadingIndicator";
+import ThemedText from "@design/Typography/ThemedText";
 import DefaultView from "@design/View/DefaultView";
 import EmptyView from "@design/View/EmptyView";
-import { useQuery } from "@tanstack/react-query";
-import { FlatList } from "react-native";
+import Icons from "@expo/vector-icons/Feather";
+import { Colors, Spacing } from "@style/theme";
+import { StyleSheet, View } from "react-native";
 
-const ProjectsLayout = () => {
-  const {
-    data: projects,
-    error,
-    isLoading,
-  } = useQuery<ProjectWithClient[]>({
-    queryKey: ["projects"],
-    queryFn: getProjects,
-  });
+const AttendanceLayout = () => {
+  // TODO: Fetch actual attendance data from database
+  const attendances = [];
 
-  if (error) {
-    return (
-      <DefaultView>
-        <ErrorMessage error={error} />
-      </DefaultView>
-    );
-  }
-
-  if (isLoading || !projects) {
-    return (
-      <DefaultView>
-        <LoadingIndicator />
-      </DefaultView>
-    );
-  }
-
-  if (projects.length === 0) {
+  if (attendances.length === 0) {
     return (
       <EmptyView
-        title="No Projects"
-        description="You have not added any projects yet."
-        icon="folder"
+        title="Geen aanwezigheden"
+        description="Je hebt nog geen lokalen gescand. Scan een QR-code om aan te melden."
+        icon="calendar"
       />
     );
   }
 
   return (
-    <DefaultView padding={false}>
-      <FlatList
-        data={projects}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={({ item }: { item: ProjectWithClient }) => (
-          <ListItem title={item.name} description={item.client.name} href={`/projects/${item.id}`} />
-        )}
-      />
+    <DefaultView>
+      <View style={styles.header}>
+        <ThemedText type="title">Mijn Aanwezigheden</ThemedText>
+        <ThemedText style={styles.subtitle}>
+          Overzicht van je ingescande lokalen
+        </ThemedText>
+      </View>
+      
+      {/* TODO: Add FlatList with attendance records */}
+      <View style={styles.placeholder}>
+        <Icons name="clock" size={32} color={Colors.gray["400"]} />
+        <ThemedText style={styles.placeholderText}>
+          Aanwezigheidsgeschiedenis komt hier
+        </ThemedText>
+      </View>
     </DefaultView>
   );
 };
 
-export default ProjectsLayout;
+const styles = StyleSheet.create({
+  header: {
+    marginBottom: Spacing.xl,
+  },
+  subtitle: {
+    marginTop: Spacing.sm,
+    opacity: 0.7,
+  },
+  placeholder: {
+    alignItems: "center",
+    padding: Spacing.xl,
+  },
+  placeholderText: {
+    marginTop: Spacing.md,
+    opacity: 0.6,
+  },
+});
+
+export default AttendanceLayout;

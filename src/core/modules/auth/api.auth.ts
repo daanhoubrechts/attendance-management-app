@@ -1,17 +1,25 @@
 import { API } from "@core/network/supabase/api";
 import { Auth, CreateUserBody, LoginBody } from "./types.auth";
 
-export const registerUser = (user: CreateUserBody) => {
-  const { email, password, ...rest } = user;
-  return API.auth.signUp({
+export const registerUser = async (user: CreateUserBody) => {
+  const { email, password, first_name, last_name } = user;
+  
+  const { data, error } = await API.auth.signUp({
     email,
     password,
     options: {
       data: {
-        ...rest,
+        first_name,
+        last_name,
       },
     },
   });
+
+  if (error) {
+    throw error;
+  }
+
+  return data;
 };
 
 export const getCurrentAuth = async (): Promise<Auth | null> => {
@@ -65,6 +73,9 @@ export const login = async ({ email, password }: LoginBody): Promise<Auth> => {
   return auth;
 };
 
-export const logout = () => {
-  return API.auth.signOut();
+export const logout = async () => {
+  const { error } = await API.auth.signOut();
+  if (error) {
+    throw error;
+  }
 };

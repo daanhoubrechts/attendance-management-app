@@ -1,6 +1,6 @@
-import { Tabs } from "expo-router";
 import Icons from "@expo/vector-icons/Feather";
 import { DefaultScreenOptions } from "@style/theme";
+import { Tabs } from "expo-router";
 
 const TabLayout = () => {
   return (
@@ -15,21 +15,21 @@ const TabLayout = () => {
       <Tabs.Screen
         name="projects"
         options={{
-          title: "Projects",
-          tabBarIcon: ({ color, size }) => <Icons size={size} name="folder" color={color} />,
+          title: "Aanwezigheid",
+          tabBarIcon: ({ color, size }) => <Icons size={size} name="calendar" color={color} />,
         }}
       />
       <Tabs.Screen
         name="clients"
         options={{
-          title: "Clients",
-          tabBarIcon: ({ color, size }) => <Icons size={size} name="briefcase" color={color} />,
+          title: "Scannen",
+          tabBarIcon: ({ color, size }) => <Icons size={size} name="camera" color={color} />,
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
-          title: "Settings",
+          title: "Instellingen",
           tabBarIcon: ({ color, size }) => <Icons size={size} name="settings" color={color} />,
         }}
       />

@@ -1,60 +1,77 @@
-import { getClients } from "@core/modules/clients/api.clients";
-import { Client } from "@core/modules/clients/types.clients";
-import ErrorMessage from "@design/Alert/ErrorMessage";
-import ListItem from "@design/List/ListItem";
-import LoadingIndicator from "@design/Loading/LoadingIndicator";
-import DefaultView from "@design/View/DefaultView";
-import EmptyView from "@design/View/EmptyView";
-import { useQuery } from "@tanstack/react-query";
-import { FlatList } from "react-native";
+import Button from "@design/Button/Button";
+import ThemedText from "@design/Typography/ThemedText";
+import CenteredView from "@design/View/CenteredView";
+import Icons from "@expo/vector-icons/Feather";
+import { Colors, Spacing } from "@style/theme";
+import { StyleSheet, View } from "react-native";
 
-const ClientsLayout = () => {
-  const {
-    data: clients,
-    error,
-    isLoading,
-  } = useQuery<Client[]>({
-    queryKey: ["clients"],
-    queryFn: getClients,
-  });
-
-  if (error) {
-    return (
-      <DefaultView>
-        <ErrorMessage error={error} />
-      </DefaultView>
-    );
-  }
-
-  if (isLoading || !clients) {
-    return (
-      <DefaultView>
-        <LoadingIndicator />
-      </DefaultView>
-    );
-  }
-
-  if (clients.length === 0) {
-    return (
-      <EmptyView
-        title="No Clients"
-        description="You have not added any clients yet."
-        icon="briefcase"
-      />
-    );
-  }
+const ScanLayout = () => {
+  const handleScan = () => {
+    // TODO: Implement QR scanner
+    console.log("Start QR scanning");
+  };
 
   return (
-    <DefaultView padding={false}>
-      <FlatList
-        data={clients}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={({ item }: { item: Client }) => (
-          <ListItem title={item.name} href={`/clients/${item.id}`} />
-        )}
-      />
-    </DefaultView>
+    <CenteredView>
+      <View style={styles.container}>
+        <View style={styles.iconContainer}>
+          <Icons name="camera" size={64} color={Colors.primary["500"]} />
+        </View>
+        
+        <ThemedText type="title" style={styles.title}>
+          Scan QR-code
+        </ThemedText>
+        
+        <ThemedText style={styles.description}>
+          Scan de QR-code in het lokaal om in of uit te checken
+        </ThemedText>
+        
+        <ThemedText style={styles.info}>
+          📍 Zorg dat je in of nabij het lokaal bent
+        </ThemedText>
+        
+        <Button onPress={handleScan} style={styles.button}>
+          Open Scanner
+        </Button>
+      </View>
+    </CenteredView>
   );
 };
 
-export default ClientsLayout;
+const styles = StyleSheet.create({
+  container: {
+    alignItems: "center",
+    padding: Spacing.xl,
+  },
+  iconContainer: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: Colors.primary["50"],
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: Spacing.xl,
+    borderWidth: 3,
+    borderColor: Colors.primary["200"],
+  },
+  title: {
+    marginBottom: Spacing.md,
+    textAlign: "center",
+  },
+  description: {
+    textAlign: "center",
+    marginBottom: Spacing.lg,
+    opacity: 0.7,
+  },
+  info: {
+    textAlign: "center",
+    marginBottom: Spacing.xl,
+    opacity: 0.6,
+    fontSize: 14,
+  },
+  button: {
+    minWidth: 200,
+  },
+});
+
+export default ScanLayout;
