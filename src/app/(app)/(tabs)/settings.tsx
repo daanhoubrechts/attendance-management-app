@@ -1,15 +1,25 @@
-import { logout } from "@core/modules/auth/api.auth";
 import { formatName } from "@core/modules/profiles/utils.profiles";
 import Button from "@design/Button/Button";
+import LoadingIndicator from "@design/Loading/LoadingIndicator";
 import ThemedText from "@design/Typography/ThemedText";
 import DefaultView from "@design/View/DefaultView";
 import Icons from "@expo/vector-icons/Feather";
+import useAuth from "@functional/auth/useAuth";
 import useUser from "@functional/auth/useUser";
 import { Colors, Spacing } from "@style/theme";
 import { StyleSheet, View } from "react-native";
 
 const SettingsLayout = () => {
   const user = useUser();
+  const { logout } = useAuth();
+  
+  if (!user) {
+    return (
+      <DefaultView>
+        <LoadingIndicator />
+      </DefaultView>
+    );
+  }
   
   return (
     <DefaultView>
@@ -31,7 +41,7 @@ const SettingsLayout = () => {
         <ThemedText type="subtitle" style={styles.sectionTitle}>
           Account
         </ThemedText>
-        <Button onPress={() => logout()} style={styles.button}>
+        <Button onPress={logout} style={styles.button}>
           Uitloggen
         </Button>
       </View>

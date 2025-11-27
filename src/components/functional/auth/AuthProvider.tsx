@@ -54,6 +54,11 @@ const AuthProvider = ({ children }: Props) => {
     return auth;
   };
 
+  const handleLogout = useCallback(async () => {
+    await API.auth.signOut();
+    setAuth(null);
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -61,6 +66,7 @@ const AuthProvider = ({ children }: Props) => {
         isLoggedIn: !!auth,
         auth,
         login: handleLogin,
+        logout: handleLogout,
       }}
     >
       {isInitialized ? children : null}

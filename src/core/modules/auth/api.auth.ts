@@ -74,5 +74,8 @@ export const login = async ({ email, password }: LoginBody): Promise<Auth> => {
 };
 
 export const logout = async () => {
-  return API.auth.signOut();
+  const { error } = await API.auth.signOut();
+  if (error) {
+    throw error;
+  }
 };
