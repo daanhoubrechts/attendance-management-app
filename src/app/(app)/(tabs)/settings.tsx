@@ -1,16 +1,19 @@
 import { formatName } from "@core/modules/profiles/utils.profiles";
+import { getRoleLabel } from "@core/modules/profiles/utils.roles";
 import Button from "@design/Button/Button";
 import LoadingIndicator from "@design/Loading/LoadingIndicator";
 import ThemedText from "@design/Typography/ThemedText";
 import DefaultView from "@design/View/DefaultView";
 import Icons from "@expo/vector-icons/Feather";
 import useAuth from "@functional/auth/useAuth";
+import useRole from "@functional/auth/useRole";
 import useUser from "@functional/auth/useUser";
 import { Colors, Spacing } from "@style/theme";
 import { StyleSheet, View } from "react-native";
 
 const SettingsLayout = () => {
   const user = useUser();
+  const role = useRole();
   const { logout } = useAuth();
   
   if (!user) {
@@ -34,6 +37,13 @@ const SettingsLayout = () => {
           <ThemedText style={styles.email}>
             {user.email}
           </ThemedText>
+          {role && (
+            <View style={styles.roleBadge}>
+              <ThemedText style={styles.roleText}>
+                {getRoleLabel(role)}
+              </ThemedText>
+            </View>
+          )}
         </View>
       </View>
 
@@ -73,6 +83,20 @@ const styles = StyleSheet.create({
   },
   email: {
     opacity: 0.7,
+  },
+  roleBadge: {
+    marginTop: Spacing.md,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
+    backgroundColor: Colors.primary["100"],
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: Colors.primary["300"],
+  },
+  roleText: {
+    color: Colors.primary["700"],
+    fontSize: 12,
+    fontWeight: "600",
   },
   sectionTitle: {
     marginBottom: Spacing.md,

@@ -1,8 +1,23 @@
+import LoadingIndicator from "@design/Loading/LoadingIndicator";
+import DefaultView from "@design/View/DefaultView";
 import Icons from "@expo/vector-icons/Feather";
+import useRole from "@functional/auth/useRole";
 import { DefaultScreenOptions } from "@style/theme";
 import { Tabs } from "expo-router";
 
 const TabLayout = () => {
+  const role = useRole();
+
+  if (!role) {
+    return (
+      <DefaultView>
+        <LoadingIndicator />
+      </DefaultView>
+    );
+  }
+
+  const isDocent = role === "docent";
+
   return (
     <Tabs screenOptions={DefaultScreenOptions}>
       <Tabs.Screen
@@ -12,20 +27,28 @@ const TabLayout = () => {
           tabBarIcon: ({ color, size }) => <Icons size={size} name="home" color={color} />,
         }}
       />
-      <Tabs.Screen
-        name="projects"
-        options={{
-          title: "Aanwezigheid",
-          tabBarIcon: ({ color, size }) => <Icons size={size} name="calendar" color={color} />,
-        }}
-      />
+      
+      {/* Student only: Scannen tab */}
       <Tabs.Screen
         name="clients"
         options={{
           title: "Scannen",
           tabBarIcon: ({ color, size }) => <Icons size={size} name="camera" color={color} />,
+          href: isDocent ? null : "/clients",
         }}
       />
+      
+      {/* Both: Aanwezigheid/Dashboard tab */}
+      <Tabs.Screen
+        name="projects"
+        options={{
+          title: isDocent ? "Dashboard" : "Aanwezigheid",
+          tabBarIcon: ({ color, size }) => (
+            <Icons size={size} name={isDocent ? "bar-chart-2" : "calendar"} color={color} />
+          ),
+        }}
+      />
+      
       <Tabs.Screen
         name="settings"
         options={{
