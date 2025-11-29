@@ -38,14 +38,23 @@ const TabLayout = () => {
         }}
       />
       
-      {/* Both: Aanwezigheid/Dashboard tab */}
+      {/* Student only: Aanwezigheid tab */}
       <Tabs.Screen
         name="projects"
         options={{
-          title: isDocent ? "Dashboard" : "Aanwezigheid",
-          tabBarIcon: ({ color, size }) => (
-            <Icons size={size} name={isDocent ? "bar-chart-2" : "calendar"} color={color} />
-          ),
+          title: "Aanwezigheid",
+          tabBarIcon: ({ color, size }) => <Icons size={size} name="calendar" color={color} />,
+          href: isDocent ? null : "/projects",
+        }}
+      />
+      
+      {/* Docent only: Dashboard tab */}
+      <Tabs.Screen
+        name="dashboard"
+        options={{
+          title: "Dashboard",
+          tabBarIcon: ({ color, size }) => <Icons size={size} name="bar-chart-2" color={color} />,
+          href: isDocent ? "/dashboard" : null,
         }}
       />
       
