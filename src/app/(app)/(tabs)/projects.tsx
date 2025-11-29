@@ -1,12 +1,12 @@
+import { getStudentAttendances } from "@core/modules/attendances/api.attendances";
+import LoadingIndicator from "@design/Loading/LoadingIndicator";
 import ThemedText from "@design/Typography/ThemedText";
 import DefaultView from "@design/View/DefaultView";
-import LoadingIndicator from "@design/Loading/LoadingIndicator";
 import useUser from "@functional/auth/useUser";
 import { Colors, Spacing } from "@style/theme";
+import { useQuery } from "@tanstack/react-query";
 import { StyleSheet, View } from "react-native";
 import { Calendar } from "react-native-calendars";
-import { useQuery } from "@tanstack/react-query";
-import { getStudentAttendances } from "@core/modules/attendances/api.attendances";
 
 const AttendanceLayout = () => {
   const user = useUser();

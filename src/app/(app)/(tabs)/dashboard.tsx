@@ -1,13 +1,13 @@
-import ThemedText from "@design/Typography/ThemedText";
-import DefaultView from "@design/View/DefaultView";
-import LoadingIndicator from "@design/Loading/LoadingIndicator";
-import { Colors, Spacing } from "@style/theme";
-import { StyleSheet, View, ScrollView } from "react-native";
-import { Calendar } from "react-native-calendars";
-import { useQuery } from "@tanstack/react-query";
 import { getAttendancesByDate } from "@core/modules/attendances/api.attendances";
 import { AttendanceWithDetails } from "@core/modules/attendances/types.attendances";
+import LoadingIndicator from "@design/Loading/LoadingIndicator";
+import ThemedText from "@design/Typography/ThemedText";
+import DefaultView from "@design/View/DefaultView";
+import { Colors, Spacing } from "@style/theme";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { Calendar } from "react-native-calendars";
 
 const DashboardLayout = () => {
   const [selectedDate, setSelectedDate] = useState(
