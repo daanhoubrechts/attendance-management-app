@@ -2,11 +2,11 @@ import { Tables } from "@core/network/supabase/database.types";
 
 export type Attendance = Tables<"attendances">;
 
-export type AttendanceStatus = "checked_in" | "checked_out" | "absent";
+export type AttendanceStatus = "present" | "absent";
 
 export type CreateAttendanceBody = {
   student_id: string;
-  classroom_id: string;
+  lesson_id: string;
   check_in_time?: string;
   status?: AttendanceStatus;
 };
@@ -17,8 +17,13 @@ export type UpdateAttendanceBody = {
 };
 
 export type AttendanceWithDetails = Attendance & {
-  classroom: {
+  lesson: {
+    id: string;
     name: string;
+    classroom: {
+      id: string;
+      name: string;
+    };
   };
   profile: {
     first_name: string;

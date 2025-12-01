@@ -5,6 +5,8 @@ import {
 } from "@core/modules/attendances/api.attendances";
 import { CreateAttendanceBody } from "@core/modules/attendances/types.attendances";
 import { getClassroomByQRCode } from "@core/modules/classrooms/api.classrooms";
+import { getOrCreateLesson } from "@core/modules/lessons/api.lessons";
+import { API } from "@core/network/supabase/api";
 import Button from "@design/Button/Button";
 import ThemedText from "@design/Typography/ThemedText";
 import DefaultView from "@design/View/DefaultView";
@@ -72,6 +74,34 @@ const QRScanner = ({ onClose }: QRScannerProps) => {
     },
   });
 
+  // Combined mutation for checkout and then checkin
+  const checkOutAndInMutation = useMutation({
+    mutationFn: async ({
+      attendanceId,
+      newAttendance,
+    }: {
+      attendanceId: string;
+      newAttendance: CreateAttendanceBody;
+    }) => {
+      // First checkout from previous location
+      await checkOut(attendanceId);
+      // Then checkin to new location
+      return checkIn(newAttendance);
+    },
+    onSuccess: () => {
+      Alert.alert(
+        "Check-out en Check-in succesvol",
+        "Je bent uitgecheckt uit het vorige lokaal en ingecheckt in het nieuwe lokaal!",
+        [{ text: "OK", onPress: onClose }]
+      );
+    },
+    onError: (error) => {
+      Alert.alert("Fout", `Check-out/Check-in mislukt: ${error.message}`);
+      setScanned(false);
+      setProcessing(false);
+    },
+  });
+
   // If permission is denied and can't ask again, show error and close
   if (permission && !permission.granted && !permission.canAskAgain) {
     Alert.alert(
@@ -125,15 +155,72 @@ const QRScanner = ({ onClose }: QRScannerProps) => {
         return;
       }
 
-      // Check if user has active attendance
-      if (activeAttendance && activeAttendance.status === "checked_in") {
-        // User is already checked in, so check them out
-        checkOutMutation.mutate(activeAttendance.id);
+      // Get or create a lesson for this classroom and today's date
+      const today = new Date().toISOString().split("T")[0];
+      const lessonId = await getOrCreateLesson(classroom.id, today, user.id);
+
+      // Get fresh attendance data to avoid stale cache
+      const currentAttendance = await getCurrentAttendance(user.id);
+
+      // Check if there's already an attendance record for this lesson today
+      const { data: existingTodayAttendance } = await API.from("attendances")
+        .select("*")
+        .eq("student_id", user.id)
+        .eq("lesson_id", lessonId)
+        .gte("check_in_time", new Date(today).toISOString())
+        .lt(
+          "check_in_time",
+          new Date(
+            new Date(today).getTime() + 24 * 60 * 60 * 1000
+          ).toISOString()
+        )
+        .maybeSingle();
+
+      if (currentAttendance && currentAttendance.status === "present") {
+        // Check if user is trying to scan the same location they're already in
+        if (currentAttendance.lesson_id === lessonId) {
+          // Same location - just check out
+          checkOutMutation.mutate(currentAttendance.id);
+        } else {
+          // Different location - checkout from old and checkin to new
+          checkOutAndInMutation.mutate({
+            attendanceId: currentAttendance.id,
+            newAttendance: {
+              student_id: user.id,
+              lesson_id: lessonId,
+            },
+          });
+        }
+      } else if (existingTodayAttendance) {
+        // There's already an attendance record for this lesson today
+        if (existingTodayAttendance.check_out_time) {
+          // User was already checked out - update the record to check in again
+          const { error } = await API.from("attendances")
+            .update({
+              check_in_time: new Date().toISOString(),
+              check_out_time: null,
+              status: "present",
+            })
+            .eq("id", existingTodayAttendance.id);
+
+          if (error) {
+            Alert.alert("Fout", `Check-in mislukt: ${error.message}`);
+            setScanned(false);
+            setProcessing(false);
+          } else {
+            Alert.alert("Check-in succesvol", "Je bent succesvol ingecheckt!", [
+              { text: "OK", onPress: onClose },
+            ]);
+          }
+        } else {
+          // User is still checked in to this lesson - check out
+          checkOutMutation.mutate(existingTodayAttendance.id);
+        }
       } else {
-        // User is not checked in, so check them in
+        // User is not checked in anywhere and no existing record for today - create new
         createAttendanceMutation.mutate({
           student_id: user.id,
-          classroom_id: classroom.id,
+          lesson_id: lessonId,
         });
       }
     } catch {
@@ -184,12 +271,12 @@ const QRScanner = ({ onClose }: QRScannerProps) => {
             <ThemedText style={styles.instruction}>
               {processing
                 ? "Verwerken..."
-                : activeAttendance?.status === "checked_in"
+                : activeAttendance?.status === "present"
                 ? "Positioneer de QR-code in het kader om uit te checken"
                 : "Positioneer de QR-code in het kader"}
             </ThemedText>
 
-            {activeAttendance?.status === "checked_in" && (
+            {activeAttendance?.status === "present" && (
               <View style={styles.statusContainer}>
                 <Icons
                   name="check-circle"
