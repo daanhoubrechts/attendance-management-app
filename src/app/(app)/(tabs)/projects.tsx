@@ -37,9 +37,8 @@ const AttendanceLayout = () => {
     );
   }
 
-  // Convert attendances to marked dates (green dots on calendar)
   const markedDates = (attendances || []).reduce((acc, attendance) => {
-    const date = attendance.check_in_time.split("T")[0]; // Format: "2025-11-29"
+    const date = attendance.check_in_time.split("T")[0];
     acc[date] = {
       marked: true,
       dotColor: Colors.primary["800"],
@@ -49,7 +48,6 @@ const AttendanceLayout = () => {
     return acc;
   }, {} as any);
 
-  // Always highlight the selected date, even if it has no attendances
   if (selectedDate && !markedDates[selectedDate]) {
     markedDates[selectedDate] = {
       selected: true,
