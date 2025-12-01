@@ -14,6 +14,81 @@ export type Database = {
   }
   public: {
     Tables: {
+      attendances: {
+        Row: {
+          check_in_time: string
+          check_out_time: string | null
+          classroom_id: string
+          created_at: string
+          id: string
+          status: string
+          student_id: string
+          updated_at: string
+        }
+        Insert: {
+          check_in_time?: string
+          check_out_time?: string | null
+          classroom_id: string
+          created_at?: string
+          id?: string
+          status?: string
+          student_id: string
+          updated_at?: string
+        }
+        Update: {
+          check_in_time?: string
+          check_out_time?: string | null
+          classroom_id?: string
+          created_at?: string
+          id?: string
+          status?: string
+          student_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendances_classroom_id_fkey"
+            columns: ["classroom_id"]
+            isOneToOne: false
+            referencedRelation: "classrooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attendances_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      classrooms: {
+        Row: {
+          created_at: string
+          id: string
+          location_lat: number | null
+          location_lng: number | null
+          name: string
+          qr_code: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          location_lat?: number | null
+          location_lng?: number | null
+          name: string
+          qr_code: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          location_lat?: number | null
+          location_lng?: number | null
+          name?: string
+          qr_code?: string
+        }
+        Relationships: []
+      }
       clients: {
         Row: {
           created_at: string
@@ -49,18 +124,21 @@ export type Database = {
           first_name: string
           id: string
           last_name: string
+          role: string
         }
         Insert: {
           created_at?: string
           first_name: string
           id: string
           last_name: string
+          role?: string
         }
         Update: {
           created_at?: string
           first_name?: string
           id?: string
           last_name?: string
+          role?: string
         }
         Relationships: []
       }
