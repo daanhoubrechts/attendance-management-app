@@ -23,11 +23,11 @@ const DashboardLayout = () => {
     setSelectedDate(day.dateString);
   };
 
-  // Count attendances per classroom
+  // Count attendances per lesson/classroom
   const classroomStats = (attendances || []).reduce(
     (acc: Record<string, number>, att: AttendanceWithDetails) => {
-      const classroom = att.classroom?.name || "Onbekend";
-      acc[classroom] = (acc[classroom] || 0) + 1;
+      const lesson = att.lesson?.name || "Onbekend";
+      acc[lesson] = (acc[lesson] || 0) + 1;
       return acc;
     },
     {} as Record<string, number>
@@ -78,7 +78,9 @@ const DashboardLayout = () => {
             <View key={classroom} style={styles.classroomCard}>
               <ThemedText type="subtitle">{classroom}</ThemedText>
               <View style={styles.badge}>
-                <ThemedText style={styles.badgeText}>{count} studenten</ThemedText>
+                <ThemedText style={styles.badgeText}>
+                  {count} studenten
+                </ThemedText>
               </View>
             </View>
           ))}

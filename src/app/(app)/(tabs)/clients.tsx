@@ -2,14 +2,25 @@ import Button from "@design/Button/Button";
 import ThemedText from "@design/Typography/ThemedText";
 import CenteredView from "@design/View/CenteredView";
 import Icons from "@expo/vector-icons/Feather";
+import QRScanner from "@functional/QRScanner/QRScanner";
 import { Colors, Spacing } from "@style/theme";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 const ScanLayout = () => {
+  const [showScanner, setShowScanner] = useState(false);
+
   const handleScan = () => {
-    // TODO: Implement QR scanner
-    console.log("Start QR scanning");
+    setShowScanner(true);
   };
+
+  const handleCloseScanner = () => {
+    setShowScanner(false);
+  };
+
+  if (showScanner) {
+    return <QRScanner onClose={handleCloseScanner} />;
+  }
 
   return (
     <CenteredView>
@@ -17,19 +28,19 @@ const ScanLayout = () => {
         <View style={styles.iconContainer}>
           <Icons name="camera" size={64} color={Colors.primary["500"]} />
         </View>
-        
+
         <ThemedText type="title" style={styles.title}>
           Scan QR-code
         </ThemedText>
-        
+
         <ThemedText style={styles.description}>
           Scan de QR-code in het lokaal om in of uit te checken
         </ThemedText>
-        
+
         <ThemedText style={styles.info}>
           📍 Zorg dat je in of nabij het lokaal bent
         </ThemedText>
-        
+
         <Button onPress={handleScan} style={styles.button}>
           Open Scanner
         </Button>

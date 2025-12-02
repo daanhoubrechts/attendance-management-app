@@ -1,3 +1,4 @@
+import { getLessonById } from "@core/modules/lessons/api.lessons";
 import { API } from "@core/network/supabase/api";
 import {
   Attendance,
@@ -6,6 +7,43 @@ import {
   UpdateAttendanceBody,
 } from "./types.attendances";
 
+// Helper function to enrich attendances with classroom data
+const enrichAttendancesWithClassrooms = async (
+  attendances: any[]
+): Promise<AttendanceWithDetails[]> => {
+  return Promise.all(
+    attendances.map(async (attendance) => {
+      try {
+        const lesson = await getLessonById(attendance.lesson_id);
+        return {
+          ...attendance,
+          lesson: {
+            id: attendance.lesson_id,
+            name: lesson.classroom?.name || `Lokaal onbekend`,
+            classroom: {
+              id: lesson.classroom_id,
+              name: lesson.classroom?.name || `Lokaal onbekend`,
+            },
+          },
+        };
+      } catch {
+        // Fallback if lesson not found
+        return {
+          ...attendance,
+          lesson: {
+            id: attendance.lesson_id,
+            name: `Lokaal onbekend`,
+            classroom: {
+              id: "",
+              name: `Lokaal onbekend`,
+            },
+          },
+        };
+      }
+    })
+  );
+};
+
 // Check-in: Create new attendance record
 export const checkIn = async (
   body: CreateAttendanceBody
@@ -13,9 +51,9 @@ export const checkIn = async (
   const { data, error } = await API.from("attendances")
     .insert({
       student_id: body.student_id,
-      classroom_id: body.classroom_id,
+      lesson_id: body.lesson_id,
       check_in_time: body.check_in_time || new Date().toISOString(),
-      status: body.status || "checked_in",
+      status: body.status || "present",
     })
     .select()
     .single();
@@ -32,7 +70,8 @@ export const checkOut = async (attendanceId: string): Promise<Attendance> => {
   const { data, error } = await API.from("attendances")
     .update({
       check_out_time: new Date().toISOString(),
-      status: "checked_out",
+      // Keep status as "present" since there's no "checked_out" status
+      // The check_out_time indicates the user has left
     })
     .eq("id", attendanceId)
     .select()
@@ -52,7 +91,7 @@ export const getCurrentAttendance = async (
   const { data, error } = await API.from("attendances")
     .select("*")
     .eq("student_id", studentId)
-    .eq("status", "checked_in")
+    .eq("status", "present")
     .is("check_out_time", null)
     .order("check_in_time", { ascending: false })
     .limit(1)
@@ -73,7 +112,6 @@ export const getStudentAttendances = async (
     .select(
       `
       *,
-      classroom:classrooms(name),
       profile:profiles(first_name, last_name)
     `
     )
@@ -84,7 +122,7 @@ export const getStudentAttendances = async (
     throw error;
   }
 
-  return data as AttendanceWithDetails[];
+  return enrichAttendancesWithClassrooms(data);
 };
 
 // Get all attendances for a specific date (for docent)
@@ -101,7 +139,6 @@ export const getAttendancesByDate = async (
     .select(
       `
       *,
-      classroom:classrooms(name),
       profile:profiles(first_name, last_name)
     `
     )
@@ -113,7 +150,7 @@ export const getAttendancesByDate = async (
     throw error;
   }
 
-  return data as AttendanceWithDetails[];
+  return enrichAttendancesWithClassrooms(data);
 };
 
 // Get all attendances for a classroom and date (for docent)
@@ -127,15 +164,17 @@ export const getAttendancesByClassroomAndDate = async (
   const endOfDay = new Date(date);
   endOfDay.setHours(23, 59, 59, 999);
 
+  // Create lesson ID pattern for this classroom and date
+  const lessonIdPattern = `${classroomId}-${date}`;
+
   const { data, error } = await API.from("attendances")
     .select(
       `
       *,
-      classroom:classrooms(name),
       profile:profiles(first_name, last_name)
     `
     )
-    .eq("classroom_id", classroomId)
+    .eq("lesson_id", lessonIdPattern)
     .gte("check_in_time", startOfDay.toISOString())
     .lte("check_in_time", endOfDay.toISOString())
     .order("check_in_time", { ascending: false });
@@ -144,7 +183,7 @@ export const getAttendancesByClassroomAndDate = async (
     throw error;
   }
 
-  return data as AttendanceWithDetails[];
+  return enrichAttendancesWithClassrooms(data);
 };
 
 // Mark student as absent (for docent)
@@ -182,7 +221,6 @@ export const getStudentAttendancesByDate = async (
     .select(
       `
       *,
-      classroom:classrooms(name),
       profile:profiles(first_name, last_name)
     `
     )
@@ -195,7 +233,7 @@ export const getStudentAttendancesByDate = async (
     throw error;
   }
 
-  return data as AttendanceWithDetails[];
+  return enrichAttendancesWithClassrooms(data);
 };
 
 // Update attendance (generic)

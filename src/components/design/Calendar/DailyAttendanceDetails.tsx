@@ -62,7 +62,7 @@ const DailyAttendanceDetails = ({ attendances, selectedDate }: Props) => {
             <View style={styles.classroomHeader}>
               <Icons name="map-pin" size={16} color={Colors.primary["500"]} />
               <ThemedText style={styles.classroomName}>
-                {attendance.classroom.name}
+                {attendance.lesson.name}
               </ThemedText>
             </View>
 
