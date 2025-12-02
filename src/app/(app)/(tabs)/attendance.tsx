@@ -2,20 +2,22 @@ import {
   getStudentAttendances,
   getStudentAttendancesByDate,
 } from "@core/modules/attendances/api.attendances";
+import { API } from "@core/network/supabase/api";
 import DailyAttendanceDetails from "@design/Calendar/DailyAttendanceDetails";
 import LoadingIndicator from "@design/Loading/LoadingIndicator";
 import ThemedText from "@design/Typography/ThemedText";
 import DefaultView from "@design/View/DefaultView";
 import useUser from "@functional/auth/useUser";
 import { Colors, Spacing } from "@style/theme";
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Calendar } from "react-native-calendars";
 
 const AttendanceLayout = () => {
   const user = useUser();
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
   const { data: attendances, isLoading } = useQuery({
     queryKey: ["student-attendances", user?.id],
@@ -29,6 +31,38 @@ const AttendanceLayout = () => {
     enabled: !!user && !!selectedDate,
   });
 
+  // Realtime subscription voor attendances
+  useEffect(() => {
+    if (!user) return;
+
+    const channel = API.channel("student-attendances-realtime")
+      .on(
+        "postgres_changes",
+        {
+          event: "*",
+          schema: "public",
+          table: "attendances",
+          filter: `student_id=eq.${user.id}`,
+        },
+        () => {
+          // Refetch data wanneer er wijzigingen zijn
+          queryClient.invalidateQueries({
+            queryKey: ["student-attendances", user.id],
+          });
+          if (selectedDate) {
+            queryClient.invalidateQueries({
+              queryKey: ["student-daily-attendances", user.id, selectedDate],
+            });
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      channel.unsubscribe();
+    };
+  }, [user, selectedDate, queryClient]);
+
   if (isLoading || !user) {
     return (
       <DefaultView>
@@ -38,6 +72,7 @@ const AttendanceLayout = () => {
   }
 
   const markedDates = (attendances || []).reduce((acc, attendance) => {
+    if (!attendance.check_in_time) return acc;
     const date = attendance.check_in_time.split("T")[0];
     acc[date] = {
       marked: true,
