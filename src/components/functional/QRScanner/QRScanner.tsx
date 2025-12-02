@@ -171,6 +171,24 @@ const QRScanner = ({ onClose }: QRScannerProps) => {
           return;
         }
       } else if (existingTodayAttendance) {
+        // Check if student was marked absent by docent
+        if (existingTodayAttendance.status === "absent") {
+          Alert.alert(
+            "Afwezig gemarkeerd",
+            "Je bent door de docent als afwezig gemarkeerd. Neem contact op met je docent als dit niet klopt.",
+            [
+              {
+                text: "OK",
+                onPress: () => {
+                  setScanned(false);
+                  setProcessing(false);
+                },
+              },
+            ]
+          );
+          return;
+        }
+        
         // There's already an attendance record for this lesson today
         if (existingTodayAttendance.check_out_time) {
           // User was already checked out - update the record to check in again
