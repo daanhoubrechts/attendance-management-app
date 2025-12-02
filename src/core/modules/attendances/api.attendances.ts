@@ -1,10 +1,10 @@
 import { getLessonById } from "@core/modules/lessons/api.lessons";
 import { API } from "@core/network/supabase/api";
 import {
-  Attendance,
-  AttendanceWithDetails,
-  CreateAttendanceBody,
-  UpdateAttendanceBody,
+    Attendance,
+    AttendanceWithDetails,
+    CreateAttendanceBody,
+    UpdateAttendanceBody,
 } from "./types.attendances";
 
 // Helper function to enrich attendances with classroom data
@@ -139,7 +139,8 @@ export const getAttendancesByDate = async (
     .select(
       `
       *,
-      profile:profiles(first_name, last_name)
+      profile:profiles(first_name, last_name),
+      lesson:lessons(id, classroom:classrooms(id, name))
     `
     )
     .gte("check_in_time", startOfDay.toISOString())
@@ -150,7 +151,18 @@ export const getAttendancesByDate = async (
     throw error;
   }
 
-  return enrichAttendancesWithClassrooms(data);
+  // Map the data to match AttendanceWithDetails type
+  return (data || []).map((att: any) => ({
+    ...att,
+    lesson: {
+      id: att.lesson?.id || att.lesson_id,
+      name: att.lesson?.classroom?.name || "Lokaal onbekend",
+      classroom: {
+        id: att.lesson?.classroom?.id || "",
+        name: att.lesson?.classroom?.name || "Lokaal onbekend",
+      },
+    },
+  }));
 };
 
 // Get all attendances for a classroom and date (for docent)
@@ -193,7 +205,25 @@ export const markAsAbsent = async (
   const { data, error } = await API.from("attendances")
     .update({
       status: "absent",
-      check_out_time: new Date().toISOString(),
+    })
+    .eq("id", attendanceId)
+    .select()
+    .single();
+
+  if (error) {
+    throw error;
+  }
+
+  return data;
+};
+
+// Mark student as present (for docent)
+export const markAsPresent = async (
+  attendanceId: string
+): Promise<Attendance> => {
+  const { data, error } = await API.from("attendances")
+    .update({
+      status: "present",
     })
     .eq("id", attendanceId)
     .select()

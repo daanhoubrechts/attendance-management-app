@@ -74,34 +74,6 @@ const QRScanner = ({ onClose }: QRScannerProps) => {
     },
   });
 
-  // Combined mutation for checkout and then checkin
-  const checkOutAndInMutation = useMutation({
-    mutationFn: async ({
-      attendanceId,
-      newAttendance,
-    }: {
-      attendanceId: string;
-      newAttendance: CreateAttendanceBody;
-    }) => {
-      // First checkout from previous location
-      await checkOut(attendanceId);
-      // Then checkin to new location
-      return checkIn(newAttendance);
-    },
-    onSuccess: () => {
-      Alert.alert(
-        "Check-out en Check-in succesvol",
-        "Je bent uitgecheckt uit het vorige lokaal en ingecheckt in het nieuwe lokaal!",
-        [{ text: "OK", onPress: onClose }]
-      );
-    },
-    onError: (error) => {
-      Alert.alert("Fout", `Check-out/Check-in mislukt: ${error.message}`);
-      setScanned(false);
-      setProcessing(false);
-    },
-  });
-
   // If permission is denied and can't ask again, show error and close
   if (permission && !permission.granted && !permission.canAskAgain) {
     Alert.alert(
@@ -182,16 +154,41 @@ const QRScanner = ({ onClose }: QRScannerProps) => {
           // Same location - just check out
           checkOutMutation.mutate(currentAttendance.id);
         } else {
-          // Different location - checkout from old and checkin to new
-          checkOutAndInMutation.mutate({
-            attendanceId: currentAttendance.id,
-            newAttendance: {
-              student_id: user.id,
-              lesson_id: lessonId,
-            },
-          });
+          // Different location - show error and require manual checkout first
+          Alert.alert(
+            "Je bent al ingecheckt",
+            "Je bent momenteel ingecheckt in een ander lokaal. Check eerst uit bij je vorige lokaal voordat je ergens anders kunt inchecken.",
+            [
+              {
+                text: "OK",
+                onPress: () => {
+                  setScanned(false);
+                  setProcessing(false);
+                },
+              },
+            ]
+          );
+          return;
         }
       } else if (existingTodayAttendance) {
+        // Check if student was marked absent by docent
+        if (existingTodayAttendance.status === "absent") {
+          Alert.alert(
+            "Afwezig gemarkeerd",
+            "Je bent door de docent als afwezig gemarkeerd. Neem contact op met je docent als dit niet klopt.",
+            [
+              {
+                text: "OK",
+                onPress: () => {
+                  setScanned(false);
+                  setProcessing(false);
+                },
+              },
+            ]
+          );
+          return;
+        }
+        
         // There's already an attendance record for this lesson today
         if (existingTodayAttendance.check_out_time) {
           // User was already checked out - update the record to check in again
