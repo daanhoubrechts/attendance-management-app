@@ -1,6 +1,7 @@
 import {
     getAttendancesByDate,
     markAsAbsent,
+    markAsPresent,
 } from "@core/modules/attendances/api.attendances";
 import { AttendanceWithDetails } from "@core/modules/attendances/types.attendances";
 import { API } from "@core/network/supabase/api";
@@ -62,22 +63,39 @@ const DashboardLayout = () => {
     },
   });
 
+  const markPresentMutation = useMutation({
+    mutationFn: markAsPresent,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["daily-attendances", selectedDate],
+      });
+    },
+  });
+
   const handleDayPress = (day: { dateString: string }) => {
     setSelectedDate(day.dateString);
     setExpandedClassroom(null);
   };
 
-  const handleMarkAbsent = (attendance: AttendanceWithDetails) => {
+  const handleToggleStatus = (attendance: AttendanceWithDetails) => {
     const studentName = `${attendance.profile?.first_name || ""} ${attendance.profile?.last_name || ""}`.trim();
+    const isPresent = attendance.status === "present";
+    
     Alert.alert(
-      "Markeer als afwezig",
-      `Weet je zeker dat je ${studentName || "deze student"} als afwezig wilt markeren?`,
+      isPresent ? "Markeer als afwezig" : "Markeer als aanwezig",
+      `Weet je zeker dat je ${studentName || "deze student"} als ${isPresent ? "afwezig" : "aanwezig"} wilt markeren?`,
       [
         { text: "Annuleren", style: "cancel" },
         {
-          text: "Markeer afwezig",
-          style: "destructive",
-          onPress: () => markAbsentMutation.mutate(attendance.id),
+          text: isPresent ? "Markeer afwezig" : "Markeer aanwezig",
+          style: isPresent ? "destructive" : "default",
+          onPress: () => {
+            if (isPresent) {
+              markAbsentMutation.mutate(attendance.id);
+            } else {
+              markPresentMutation.mutate(attendance.id);
+            }
+          },
         },
       ]
     );
@@ -184,28 +202,14 @@ const DashboardLayout = () => {
                           </View>
 
                           <View style={styles.studentActions}>
-                            {student.status === "absent" ? (
-                              <View style={styles.absentBadge}>
-                                <ThemedText style={styles.absentText}>
-                                  Afwezig
-                                </ThemedText>
-                              </View>
-                            ) : !student.check_out_time ? (
-                              <Pressable
-                                style={styles.markAbsentButton}
-                                onPress={() => handleMarkAbsent(student)}
-                              >
-                                <ThemedText style={styles.markAbsentText}>
-                                  Afwezig
-                                </ThemedText>
-                              </Pressable>
-                            ) : (
-                              <View style={styles.checkedOutBadge}>
-                                <ThemedText style={styles.checkedOutText}>
-                                  Vertrokken
-                                </ThemedText>
-                              </View>
-                            )}
+                            <Pressable
+                              style={student.status === "absent" ? styles.absentBadge : styles.presentBadge}
+                              onPress={() => handleToggleStatus(student)}
+                            >
+                              <ThemedText style={student.status === "absent" ? styles.absentText : styles.presentText}>
+                                {student.status === "absent" ? "Afwezig" : "Aanwezig"}
+                              </ThemedText>
+                            </Pressable>
                           </View>
                         </View>
                       ))}
@@ -295,17 +299,6 @@ const styles = StyleSheet.create({
   studentActions: {
     marginLeft: Spacing.md,
   },
-  markAbsentButton: {
-    backgroundColor: Colors.primary["100"],
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.xs,
-    borderRadius: 8,
-  },
-  markAbsentText: {
-    color: Colors.primary["700"],
-    fontSize: 13,
-    fontWeight: "500",
-  },
   absentBadge: {
     backgroundColor: "#FEE2E2",
     paddingHorizontal: Spacing.md,
@@ -317,14 +310,14 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "500",
   },
-  checkedOutBadge: {
-    backgroundColor: "#E0F2FE",
+  presentBadge: {
+    backgroundColor: "#DCFCE7",
     paddingHorizontal: Spacing.md,
     paddingVertical: Spacing.xs,
     borderRadius: 8,
   },
-  checkedOutText: {
-    color: "#0284C7",
+  presentText: {
+    color: "#16A34A",
     fontSize: 13,
     fontWeight: "500",
   },

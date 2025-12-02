@@ -205,7 +205,25 @@ export const markAsAbsent = async (
   const { data, error } = await API.from("attendances")
     .update({
       status: "absent",
-      check_out_time: new Date().toISOString(),
+    })
+    .eq("id", attendanceId)
+    .select()
+    .single();
+
+  if (error) {
+    throw error;
+  }
+
+  return data;
+};
+
+// Mark student as present (for docent)
+export const markAsPresent = async (
+  attendanceId: string
+): Promise<Attendance> => {
+  const { data, error } = await API.from("attendances")
+    .update({
+      status: "present",
     })
     .eq("id", attendanceId)
     .select()
