@@ -40,11 +40,11 @@ const TabLayout = () => {
       
       {/* Student only: Aanwezigheid tab */}
       <Tabs.Screen
-        name="projects"
+        name="attendance"
         options={{
           title: "Aanwezigheid",
           tabBarIcon: ({ color, size }) => <Icons size={size} name="calendar" color={color} />,
-          href: isDocent ? null : "/projects",
+          href: isDocent ? null : "/attendance",
         }}
       />
       
