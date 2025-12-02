@@ -1,22 +1,24 @@
 import {
-    getAttendancesByDate,
-    markAsAbsent,
-    markAsPresent,
+  getAttendancesByDate,
+  markAsAbsent,
+  markAsPresent,
 } from "@core/modules/attendances/api.attendances";
 import { AttendanceWithDetails } from "@core/modules/attendances/types.attendances";
 import { API } from "@core/network/supabase/api";
 import LoadingIndicator from "@design/Loading/LoadingIndicator";
 import ThemedText from "@design/Typography/ThemedText";
 import DefaultView from "@design/View/DefaultView";
+import Icons from "@expo/vector-icons/Feather";
 import { Colors, Spacing } from "@style/theme";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import {
-    Alert,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    View,
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
 } from "react-native";
 import { Calendar } from "react-native-calendars";
 
@@ -29,9 +31,14 @@ const DashboardLayout = () => {
   );
   const queryClient = useQueryClient();
 
-  const { data: attendances, isLoading } = useQuery({
+  const {
+    data: attendances,
+    isLoading,
+    isFetching,
+  } = useQuery({
     queryKey: ["daily-attendances", selectedDate],
     queryFn: () => getAttendancesByDate(selectedDate),
+    refetchInterval: 10000, // Automatisch refetch elke 10 seconden als backup
   });
 
   // Realtime subscription voor attendances
@@ -78,12 +85,16 @@ const DashboardLayout = () => {
   };
 
   const handleToggleStatus = (attendance: AttendanceWithDetails) => {
-    const studentName = `${attendance.profile?.first_name || ""} ${attendance.profile?.last_name || ""}`.trim();
+    const studentName = `${attendance.profile?.first_name || ""} ${
+      attendance.profile?.last_name || ""
+    }`.trim();
     const isPresent = attendance.status === "present";
-    
+
     Alert.alert(
       isPresent ? "Markeer als afwezig" : "Markeer als aanwezig",
-      `Weet je zeker dat je ${studentName || "deze student"} als ${isPresent ? "afwezig" : "aanwezig"} wilt markeren?`,
+      `Weet je zeker dat je ${
+        studentName || "deze student"
+      } als ${isPresent ? "afwezig" : "aanwezig"} wilt markeren?`,
       [
         { text: "Annuleren", style: "cancel" },
         {
@@ -103,7 +114,10 @@ const DashboardLayout = () => {
 
   // Groepeer attendances per lokaal
   const attendancesByClassroom = (attendances || []).reduce(
-    (acc: Record<string, AttendanceWithDetails[]>, att: AttendanceWithDetails) => {
+    (
+      acc: Record<string, AttendanceWithDetails[]>,
+      att: AttendanceWithDetails
+    ) => {
       const classroomName = att.lesson?.classroom?.name || "Onbekend lokaal";
       if (!acc[classroomName]) {
         acc[classroomName] = [];
@@ -118,10 +132,21 @@ const DashboardLayout = () => {
     <DefaultView>
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <ThemedText type="title">Docent Dashboard</ThemedText>
-          <ThemedText style={styles.subtitle}>
-            Realtime overzicht van aanwezigheden
-          </ThemedText>
+          <View style={styles.headerTop}>
+            <ThemedText type="title">Docent Dashboard</ThemedText>
+            <View style={styles.liveIndicator}>
+              {isFetching && (
+                <ActivityIndicator size="small" color={Colors.primary["500"]} />
+              )}
+              <Icons
+                name="radio"
+                size={16}
+                color={Colors.primary["500"]}
+                style={styles.liveIcon}
+              />
+              <ThemedText style={styles.liveText}>Live</ThemedText>
+            </View>
+          </View>
         </View>
 
         <Calendar
@@ -196,18 +221,35 @@ const DashboardLayout = () => {
                                   })
                                 : "-"}
                               {student.check_out_time
-                                ? ` • Uit: ${new Date(student.check_out_time).toLocaleTimeString("nl-BE", { hour: "2-digit", minute: "2-digit" })}`
+                                ? ` • Uit: ${new Date(
+                                    student.check_out_time
+                                  ).toLocaleTimeString("nl-BE", {
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  })}`
                                 : ""}
                             </ThemedText>
                           </View>
 
                           <View style={styles.studentActions}>
                             <Pressable
-                              style={student.status === "absent" ? styles.absentBadge : styles.presentBadge}
+                              style={
+                                student.status === "absent"
+                                  ? styles.absentBadge
+                                  : styles.presentBadge
+                              }
                               onPress={() => handleToggleStatus(student)}
                             >
-                              <ThemedText style={student.status === "absent" ? styles.absentText : styles.presentText}>
-                                {student.status === "absent" ? "Afwezig" : "Aanwezig"}
+                              <ThemedText
+                                style={
+                                  student.status === "absent"
+                                    ? styles.absentText
+                                    : styles.presentText
+                                }
+                              >
+                                {student.status === "absent"
+                                  ? "Afwezig"
+                                  : "Aanwezig"}
                               </ThemedText>
                             </Pressable>
                           </View>
@@ -234,6 +276,29 @@ const DashboardLayout = () => {
 const styles = StyleSheet.create({
   header: {
     marginBottom: Spacing.xl,
+  },
+  headerTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: Spacing.sm,
+  },
+  liveIndicator: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: Colors.primary["50"],
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: Spacing["2xs"],
+    borderRadius: 12,
+    gap: 4,
+  },
+  liveIcon: {
+    marginLeft: 4,
+  },
+  liveText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: Colors.primary["700"],
   },
   subtitle: {
     marginTop: Spacing.sm,
