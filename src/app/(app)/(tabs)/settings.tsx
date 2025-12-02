@@ -1,3 +1,4 @@
+import { getStudentClassGroup } from "@core/modules/class-groups/api.class-groups";
 import { formatName } from "@core/modules/profiles/utils.profiles";
 import { getRoleLabel } from "@core/modules/profiles/utils.roles";
 import Button from "@design/Button/Button";
@@ -9,12 +10,19 @@ import useAuth from "@functional/auth/useAuth";
 import useRole from "@functional/auth/useRole";
 import useUser from "@functional/auth/useUser";
 import { Colors, Spacing } from "@style/theme";
+import { useQuery } from "@tanstack/react-query";
 import { StyleSheet, View } from "react-native";
 
 const SettingsLayout = () => {
   const user = useUser();
   const role = useRole();
   const { logout } = useAuth();
+  
+  const { data: studentClassGroup, isLoading: classGroupLoading } = useQuery({
+    queryKey: ["student-class-group", user?.id],
+    queryFn: () => getStudentClassGroup(user!.id),
+    enabled: !!user && role === "student",
+  });
   
   if (!user) {
     return (
@@ -44,6 +52,24 @@ const SettingsLayout = () => {
               </ThemedText>
             </View>
           )}
+          {classGroupLoading ? (
+            <View style={[styles.roleBadge, { marginTop: Spacing.sm }]}>
+              <ThemedText style={styles.roleText}>Laden...</ThemedText>
+            </View>
+          ) : studentClassGroup ? (
+            <View style={[styles.roleBadge, styles.classGroupBadge]}>
+              <Icons name="users" size={14} color={Colors.primary["700"]} />
+              <ThemedText style={styles.roleText}>
+                {studentClassGroup.class_group?.name}
+              </ThemedText>
+            </View>
+          ) : role === "student" ? (
+            <View style={[styles.roleBadge, { marginTop: Spacing.sm, backgroundColor: Colors.warning["100"], borderColor: Colors.warning["300"] }]}>
+              <ThemedText style={[styles.roleText, { color: Colors.warning["700"] }]}>
+                Geen klasgroep
+              </ThemedText>
+            </View>
+          ) : null}
         </View>
       </View>
 
@@ -92,6 +118,12 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: Colors.primary["300"],
+  },
+  classGroupBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.xs,
+    marginTop: Spacing.sm,
   },
   roleText: {
     color: Colors.primary["700"],

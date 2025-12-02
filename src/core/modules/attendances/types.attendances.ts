@@ -1,27 +1,30 @@
-import { Tables } from "@core/network/supabase/database.types";
+import { Database } from "@core/network/supabase/database.types";
 
-export type Attendance = Tables<"attendances">;
+export type Attendance = Database["public"]["Tables"]["attendances"]["Row"];
+export type AttendanceInsert = Database["public"]["Tables"]["attendances"]["Insert"];
+export type AttendanceUpdate = Database["public"]["Tables"]["attendances"]["Update"];
 
-export type AttendanceStatus = "checked_in" | "checked_out" | "absent";
+export type AttendanceStatus = "present" | "absent";
 
-export type CreateAttendanceBody = {
-  student_id: string;
-  classroom_id: string;
-  check_in_time?: string;
-  status?: AttendanceStatus;
-};
-
-export type UpdateAttendanceBody = {
-  check_out_time?: string;
-  status?: AttendanceStatus;
-};
-
+// Extended type with student and lesson info
 export type AttendanceWithDetails = Attendance & {
-  classroom: {
-    name: string;
-  };
-  profile: {
+  student?: {
+    id: string;
     first_name: string;
     last_name: string;
+    full_name: string;
+  };
+  lesson?: {
+    id: string;
+    start_time: string;
+    end_time: string | null;
+    classroom?: {
+      id: string;
+      name: string;
+    };
+    class_group?: {
+      id: string;
+      name: string;
+    };
   };
 };

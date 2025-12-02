@@ -1,217 +1,142 @@
 import { API } from "@core/network/supabase/api";
-import {
-  Attendance,
-  AttendanceWithDetails,
-  CreateAttendanceBody,
-  UpdateAttendanceBody,
-} from "./types.attendances";
+import { Attendance, AttendanceStatus, AttendanceWithDetails } from "./types.attendances";
 
-// Check-in: Create new attendance record
+/**
+ * Student checks in for active lesson in classroom
+ */
 export const checkIn = async (
-  body: CreateAttendanceBody
+  lessonId: string,
+  studentId: string
 ): Promise<Attendance> => {
-  const { data, error } = await API.from("attendances")
-    .insert({
-      student_id: body.student_id,
-      classroom_id: body.classroom_id,
-      check_in_time: body.check_in_time || new Date().toISOString(),
-      status: body.status || "checked_in",
+  const { data, error } = await API
+    .from("attendances")
+    .update({
+      check_in_time: new Date().toISOString(),
+      status: "present",
     })
+    .eq("lesson_id", lessonId)
+    .eq("student_id", studentId)
     .select()
     .single();
 
-  if (error) {
-    throw error;
-  }
-
+  if (error) throw error;
   return data;
 };
 
-// Check-out: Update existing attendance record
-export const checkOut = async (attendanceId: string): Promise<Attendance> => {
-  const { data, error } = await API.from("attendances")
+/**
+ * Student checks out
+ */
+export const checkOut = async (
+  lessonId: string,
+  studentId: string
+): Promise<Attendance> => {
+  const { data, error } = await API
+    .from("attendances")
     .update({
       check_out_time: new Date().toISOString(),
-      status: "checked_out",
     })
-    .eq("id", attendanceId)
+    .eq("lesson_id", lessonId)
+    .eq("student_id", studentId)
     .select()
     .single();
 
-  if (error) {
-    throw error;
-  }
-
+  if (error) throw error;
   return data;
 };
 
-// Get current active attendance (not checked out yet)
-export const getCurrentAttendance = async (
+/**
+ * Get all attendances for a lesson (for docent)
+ */
+export const getLessonAttendances = async (
+  lessonId: string
+): Promise<AttendanceWithDetails[]> => {
+  const { data, error } = await API
+    .from("attendances")
+    .select(`
+      *,
+      student:profiles!attendances_student_id_fkey(id, first_name, last_name, full_name),
+      lesson:lessons!attendances_lesson_id_fkey(
+        id,
+        start_time,
+        end_time,
+        classroom:classrooms!lessons_classroom_id_fkey(id, name),
+        class_group:class_groups!lessons_class_group_id_fkey(id, name)
+      )
+    `)
+    .eq("lesson_id", lessonId);
+
+  if (error) throw error;
+  return data as any;
+};
+
+/**
+ * Get student's attendance for specific lesson
+ */
+export const getStudentAttendanceForLesson = async (
+  lessonId: string,
   studentId: string
 ): Promise<Attendance | null> => {
-  const { data, error } = await API.from("attendances")
+  const { data, error } = await API
+    .from("attendances")
     .select("*")
+    .eq("lesson_id", lessonId)
     .eq("student_id", studentId)
-    .eq("status", "checked_in")
-    .is("check_out_time", null)
-    .order("check_in_time", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .single();
 
   if (error) {
+    if (error.code === "PGRST116") return null;
     throw error;
   }
 
   return data;
 };
 
-// Get all attendances for a student
+/**
+ * Get all student's attendances (history)
+ */
 export const getStudentAttendances = async (
   studentId: string
 ): Promise<AttendanceWithDetails[]> => {
-  const { data, error } = await API.from("attendances")
-    .select(
-      `
+  const { data, error } = await API
+    .from("attendances")
+    .select(`
       *,
-      classroom:classrooms(name),
-      profile:profiles(first_name, last_name)
-    `
-    )
+      lesson:lessons!attendances_lesson_id_fkey(
+        id,
+        start_time,
+        end_time,
+        classroom:classrooms!lessons_classroom_id_fkey(id, name),
+        class_group:class_groups!lessons_class_group_id_fkey(id, name)
+      )
+    `)
     .eq("student_id", studentId)
-    .order("check_in_time", { ascending: false });
+    .order("created_at", { ascending: false });
 
-  if (error) {
-    throw error;
-  }
-
-  return data as AttendanceWithDetails[];
+  if (error) throw error;
+  return data as any;
 };
 
-// Get all attendances for a specific date (for docent)
-export const getAttendancesByDate = async (
-  date: string
-): Promise<AttendanceWithDetails[]> => {
-  const startOfDay = new Date(date);
-  startOfDay.setHours(0, 0, 0, 0);
-
-  const endOfDay = new Date(date);
-  endOfDay.setHours(23, 59, 59, 999);
-
-  const { data, error } = await API.from("attendances")
-    .select(
-      `
-      *,
-      classroom:classrooms(name),
-      profile:profiles(first_name, last_name)
-    `
-    )
-    .gte("check_in_time", startOfDay.toISOString())
-    .lte("check_in_time", endOfDay.toISOString())
-    .order("check_in_time", { ascending: false });
-
-  if (error) {
-    throw error;
-  }
-
-  return data as AttendanceWithDetails[];
-};
-
-// Get all attendances for a classroom and date (for docent)
-export const getAttendancesByClassroomAndDate = async (
-  classroomId: string,
-  date: string
-): Promise<AttendanceWithDetails[]> => {
-  const startOfDay = new Date(date);
-  startOfDay.setHours(0, 0, 0, 0);
-
-  const endOfDay = new Date(date);
-  endOfDay.setHours(23, 59, 59, 999);
-
-  const { data, error } = await API.from("attendances")
-    .select(
-      `
-      *,
-      classroom:classrooms(name),
-      profile:profiles(first_name, last_name)
-    `
-    )
-    .eq("classroom_id", classroomId)
-    .gte("check_in_time", startOfDay.toISOString())
-    .lte("check_in_time", endOfDay.toISOString())
-    .order("check_in_time", { ascending: false });
-
-  if (error) {
-    throw error;
-  }
-
-  return data as AttendanceWithDetails[];
-};
-
-// Mark student as absent (for docent)
-export const markAsAbsent = async (
-  attendanceId: string
-): Promise<Attendance> => {
-  const { data, error } = await API.from("attendances")
-    .update({
-      status: "absent",
-      check_out_time: new Date().toISOString(),
-    })
-    .eq("id", attendanceId)
-    .select()
-    .single();
-
-  if (error) {
-    throw error;
-  }
-
-  return data;
-};
-
-// Get attendances for a student on a specific date
-export const getStudentAttendancesByDate = async (
-  studentId: string,
-  date: string
-): Promise<AttendanceWithDetails[]> => {
-  const startOfDay = new Date(date);
-  startOfDay.setHours(0, 0, 0, 0);
-
-  const endOfDay = new Date(date);
-  endOfDay.setHours(23, 59, 59, 999);
-
-  const { data, error } = await API.from("attendances")
-    .select(
-      `
-      *,
-      classroom:classrooms(name),
-      profile:profiles(first_name, last_name)
-    `
-    )
-    .eq("student_id", studentId)
-    .gte("check_in_time", startOfDay.toISOString())
-    .lte("check_in_time", endOfDay.toISOString())
-    .order("check_in_time", { ascending: true });
-
-  if (error) {
-    throw error;
-  }
-
-  return data as AttendanceWithDetails[];
-};
-
-// Update attendance (generic)
-export const updateAttendance = async (
+/**
+ * Docent manually updates student status
+ */
+export const updateStudentStatus = async (
   attendanceId: string,
-  body: UpdateAttendanceBody
+  status: AttendanceStatus
 ): Promise<Attendance> => {
-  const { data, error } = await API.from("attendances")
-    .update(body)
+  const updateData: any = { status };
+  
+  if (status === "absent") {
+    updateData.check_in_time = null;
+    updateData.check_out_time = null;
+  }
+
+  const { data, error } = await API
+    .from("attendances")
+    .update(updateData)
     .eq("id", attendanceId)
     .select()
     .single();
 
-  if (error) {
-    throw error;
-  }
-
+  if (error) throw error;
   return data;
 };

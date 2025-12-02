@@ -1,5 +1,4 @@
-import { getAttendancesByDate } from "@core/modules/attendances/api.attendances";
-import { AttendanceWithDetails } from "@core/modules/attendances/types.attendances";
+import { getLessonsByDate } from "@core/modules/lessons/api.lessons";
 import LoadingIndicator from "@design/Loading/LoadingIndicator";
 import ThemedText from "@design/Typography/ThemedText";
 import DefaultView from "@design/View/DefaultView";
@@ -14,23 +13,29 @@ const DashboardLayout = () => {
     new Date().toISOString().split("T")[0]
   );
 
-  const { data: attendances, isLoading } = useQuery({
-    queryKey: ["daily-attendances", selectedDate],
-    queryFn: () => getAttendancesByDate(selectedDate),
+  const { data: lessons, isLoading } = useQuery({
+    queryKey: ["daily-lessons", selectedDate],
+    queryFn: () => getLessonsByDate(selectedDate),
   });
 
   const handleDayPress = (day: { dateString: string }) => {
     setSelectedDate(day.dateString);
   };
 
-  // Count attendances per classroom
-  const classroomStats = (attendances || []).reduce(
-    (acc: Record<string, number>, att: AttendanceWithDetails) => {
-      const classroom = att.classroom?.name || "Onbekend";
-      acc[classroom] = (acc[classroom] || 0) + 1;
+  // Count lessons per classroom
+  const classroomStats = (lessons || []).reduce(
+    (acc: Record<string, { count: number; classGroups: string[] }>, lesson: any) => {
+      const classroom = lesson.classroom?.name || "Onbekend";
+      if (!acc[classroom]) {
+        acc[classroom] = { count: 0, classGroups: [] };
+      }
+      acc[classroom].count += 1;
+      if (lesson.class_group?.name && !acc[classroom].classGroups.includes(lesson.class_group.name)) {
+        acc[classroom].classGroups.push(lesson.class_group.name);
+      }
       return acc;
     },
-    {} as Record<string, number>
+    {} as Record<string, { count: number; classGroups: string[] }>
   );
 
   return (
@@ -72,13 +77,18 @@ const DashboardLayout = () => {
 
       {isLoading ? (
         <LoadingIndicator />
-      ) : attendances && attendances.length > 0 ? (
+      ) : lessons && lessons.length > 0 ? (
         <ScrollView style={styles.classroomList}>
-          {Object.entries(classroomStats).map(([classroom, count]) => (
+          {Object.entries(classroomStats).map(([classroom, { count, classGroups }]) => (
             <View key={classroom} style={styles.classroomCard}>
-              <ThemedText type="subtitle">{classroom}</ThemedText>
+              <View style={styles.classroomInfo}>
+                <ThemedText type="subtitle">{classroom}</ThemedText>
+                <ThemedText style={styles.classGroupText}>
+                  {classGroups.join(", ")}
+                </ThemedText>
+              </View>
               <View style={styles.badge}>
-                <ThemedText style={styles.badgeText}>{count} studenten</ThemedText>
+                <ThemedText style={styles.badgeText}>{count} {count === 1 ? "les" : "lessen"}</ThemedText>
               </View>
             </View>
           ))}
@@ -86,7 +96,7 @@ const DashboardLayout = () => {
       ) : (
         <View style={styles.emptyState}>
           <ThemedText style={styles.emptyText}>
-            Geen aanwezigheden op deze dag
+            Geen lessen op deze dag
           </ThemedText>
         </View>
       )}
@@ -120,6 +130,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+  },
+  classroomInfo: {
+    flex: 1,
+  },
+  classGroupText: {
+    marginTop: Spacing.xs,
+    fontSize: 12,
+    color: Colors.gray["600"],
   },
   badge: {
     backgroundColor: Colors.primary["50"],

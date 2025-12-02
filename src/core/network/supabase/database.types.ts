@@ -16,41 +16,41 @@ export type Database = {
     Tables: {
       attendances: {
         Row: {
-          check_in_time: string
+          check_in_time: string | null
           check_out_time: string | null
-          classroom_id: string
           created_at: string
           id: string
+          lesson_id: string
           status: string
           student_id: string
           updated_at: string
         }
         Insert: {
-          check_in_time?: string
+          check_in_time?: string | null
           check_out_time?: string | null
-          classroom_id: string
           created_at?: string
           id?: string
+          lesson_id: string
           status?: string
           student_id: string
           updated_at?: string
         }
         Update: {
-          check_in_time?: string
+          check_in_time?: string | null
           check_out_time?: string | null
-          classroom_id?: string
           created_at?: string
           id?: string
+          lesson_id?: string
           status?: string
           student_id?: string
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "attendances_classroom_id_fkey"
-            columns: ["classroom_id"]
+            foreignKeyName: "attendances_lesson_id_fkey"
+            columns: ["lesson_id"]
             isOneToOne: false
-            referencedRelation: "classrooms"
+            referencedRelation: "lessons"
             referencedColumns: ["id"]
           },
           {
@@ -61,6 +61,60 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      class_group_students: {
+        Row: {
+          class_group_id: string
+          created_at: string
+          id: string
+          student_id: string
+        }
+        Insert: {
+          class_group_id: string
+          created_at?: string
+          id?: string
+          student_id: string
+        }
+        Update: {
+          class_group_id?: string
+          created_at?: string
+          id?: string
+          student_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "class_group_students_class_group_id_fkey"
+            columns: ["class_group_id"]
+            isOneToOne: false
+            referencedRelation: "class_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "class_group_students_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      class_groups: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
       }
       classrooms: {
         Row: {
@@ -89,29 +143,52 @@ export type Database = {
         }
         Relationships: []
       }
-      clients: {
+      lessons: {
         Row: {
+          class_group_id: string
+          classroom_id: string
           created_at: string
-          id: number
-          name: string
-          owner_id: string
+          end_time: string | null
+          id: string
+          start_time: string
+          started_by: string
         }
         Insert: {
+          class_group_id: string
+          classroom_id: string
           created_at?: string
-          id?: number
-          name: string
-          owner_id?: string
+          end_time?: string | null
+          id?: string
+          start_time?: string
+          started_by: string
         }
         Update: {
+          class_group_id?: string
+          classroom_id?: string
           created_at?: string
-          id?: number
-          name?: string
-          owner_id?: string
+          end_time?: string | null
+          id?: string
+          start_time?: string
+          started_by?: string
         }
         Relationships: [
           {
-            foreignKeyName: "clients_owner_id_fkey"
-            columns: ["owner_id"]
+            foreignKeyName: "lessons_class_group_id_fkey"
+            columns: ["class_group_id"]
+            isOneToOne: false
+            referencedRelation: "class_groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lessons_classroom_id_fkey"
+            columns: ["classroom_id"]
+            isOneToOne: false
+            referencedRelation: "classrooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lessons_started_by_fkey"
+            columns: ["started_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -141,45 +218,6 @@ export type Database = {
           role?: string
         }
         Relationships: []
-      }
-      projects: {
-        Row: {
-          client_id: number | null
-          created_at: string
-          id: number
-          name: string
-          owner_id: string
-        }
-        Insert: {
-          client_id?: number | null
-          created_at?: string
-          id?: number
-          name: string
-          owner_id?: string
-        }
-        Update: {
-          client_id?: number | null
-          created_at?: string
-          id?: number
-          name?: string
-          owner_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "projects_client_id_fkey"
-            columns: ["client_id"]
-            isOneToOne: false
-            referencedRelation: "clients"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "projects_owner_id_fkey"
-            columns: ["owner_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
       }
     }
     Views: {

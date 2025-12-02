@@ -28,23 +28,33 @@ const TabLayout = () => {
         }}
       />
       
-      {/* Student only: Scannen tab */}
+      {/* Student only: Check In/Out tab */}
       <Tabs.Screen
         name="clients"
         options={{
-          title: "Scannen",
-          tabBarIcon: ({ color, size }) => <Icons size={size} name="camera" color={color} />,
+          title: "Check In",
+          tabBarIcon: ({ color, size }) => <Icons size={size} name="calendar" color={color} />,
           href: isDocent ? null : "/clients",
         }}
       />
       
-      {/* Student only: Aanwezigheid tab */}
+      {/* Student only: Mijn Aanwezigheden tab */}
       <Tabs.Screen
         name="projects"
         options={{
-          title: "Aanwezigheid",
-          tabBarIcon: ({ color, size }) => <Icons size={size} name="calendar" color={color} />,
+          title: "Mijn Aanwezigheden",
+          tabBarIcon: ({ color, size }) => <Icons size={size} name="list" color={color} />,
           href: isDocent ? null : "/projects",
+        }}
+      />
+      
+      {/* Docent only: Lessen tab */}
+      <Tabs.Screen
+        name="lessons"
+        options={{
+          title: "Lessen",
+          tabBarIcon: ({ color, size }) => <Icons size={size} name="book-open" color={color} />,
+          href: isDocent ? "/lessons" : null,
         }}
       />
       
