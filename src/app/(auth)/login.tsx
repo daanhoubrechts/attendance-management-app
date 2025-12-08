@@ -8,7 +8,7 @@ import ThemedText from "@design/Typography/ThemedText";
 import DefaultView from "@design/View/DefaultView";
 import useAuth from "@functional/auth/useAuth";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { Spacing } from "@style/theme";
+import { Colors, Spacing } from "@style/theme";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
@@ -50,7 +50,7 @@ const Login = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView keyboardShouldPersistTaps="always">
+      <ScrollView keyboardShouldPersistTaps="always" contentContainerStyle={styles.container}>
         <DefaultView>
           <Logo style={styles.logo} />
 
@@ -116,24 +116,32 @@ const Login = () => {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
+    backgroundColor: Colors.white,
+  },
+  container: {
+    padding: Spacing.xl,
   },
   title: {
-    marginBottom: Spacing.md,
+    marginBottom: Spacing.sm,
     textAlign: "center",
+    color: Colors.text,
   },
   subtitle: {
-    marginBottom: Spacing["2xl"],
+    marginBottom: Spacing["3xl"],
     textAlign: "center",
-    opacity: 0.7,
+    color: Colors.gray["500"],
+    fontSize: 16,
   },
   button: {
-    marginTop: Spacing.sm,
-    marginBottom: Spacing.sm,
+    marginTop: Spacing.lg,
+    marginBottom: Spacing.md,
   },
   logo: {
     marginHorizontal: "auto",
-    marginTop: Spacing["5xl"],
-    marginBottom: Spacing["2xl"],
+    marginTop: Spacing["4xl"],
+    marginBottom: Spacing.xl,
+    width: 80,
+    height: 80,
   },
 });
 
