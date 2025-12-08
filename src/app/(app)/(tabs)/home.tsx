@@ -4,12 +4,14 @@ import DefaultView from "@design/View/DefaultView";
 import Icons from "@expo/vector-icons/Feather";
 import useRole from "@functional/auth/useRole";
 import useUser from "@functional/auth/useUser";
-import { Colors, Spacing } from "@style/theme";
-import { StyleSheet, View } from "react-native";
+import { BorderRadius, Colors, FontSizes, Shadows, Spacing } from "@style/theme";
+import { useRouter } from "expo-router";
+import { Pressable, StyleSheet, View } from "react-native";
 
 const HomeLayout = () => {
   const role = useRole();
   const user = useUser();
+  const router = useRouter();
 
   if (!role || !user) {
     return (
@@ -36,7 +38,10 @@ const HomeLayout = () => {
         {isDocent ? (
           // Docent home screen
           <View style={styles.cards}>
-            <View style={styles.card}>
+            <Pressable
+              style={({ pressed }) => [styles.card, pressed && styles.pressedCard]}
+              onPress={() => router.push("/(app)/(tabs)/dashboard")}
+            >
               <View style={styles.cardIcon}>
                 <Icons name="users" size={32} color={Colors.primary["500"]} />
               </View>
@@ -46,9 +51,12 @@ const HomeLayout = () => {
               <ThemedText style={styles.cardDescription}>
                 Bekijk realtime aanwezigheden per lokaal en dag
               </ThemedText>
-            </View>
+            </Pressable>
 
-            <View style={styles.card}>
+            <Pressable
+              style={({ pressed }) => [styles.card, pressed && styles.pressedCard]}
+              onPress={() => router.push("/(app)/(tabs)/dashboard")}
+            >
               <View style={styles.cardIcon}>
                 <Icons name="calendar" size={32} color={Colors.primary["500"]} />
               </View>
@@ -58,12 +66,15 @@ const HomeLayout = () => {
               <ThemedText style={styles.cardDescription}>
                 Overzicht van alle check-ins vandaag
               </ThemedText>
-            </View>
+            </Pressable>
           </View>
         ) : (
           // Student home screen
           <View style={styles.cards}>
-            <View style={styles.card}>
+            <Pressable
+              style={({ pressed }) => [styles.card, pressed && styles.pressedCard]}
+              onPress={() => router.push("/(app)/(tabs)/clients")}
+            >
               <View style={styles.cardIcon}>
                 <Icons name="camera" size={32} color={Colors.primary["500"]} />
               </View>
@@ -73,9 +84,12 @@ const HomeLayout = () => {
               <ThemedText style={styles.cardDescription}>
                 Scan de QR-code in het lokaal om in of uit te checken
               </ThemedText>
-            </View>
+            </Pressable>
 
-            <View style={styles.card}>
+            <Pressable
+              style={({ pressed }) => [styles.card, pressed && styles.pressedCard]}
+              onPress={() => router.push("/(app)/(tabs)/attendance")}
+            >
               <View style={styles.cardIcon}>
                 <Icons name="calendar" size={32} color={Colors.primary["500"]} />
               </View>
@@ -85,7 +99,7 @@ const HomeLayout = () => {
               <ThemedText style={styles.cardDescription}>
                 Bekijk je volledige aanwezigheidsgeschiedenis
               </ThemedText>
-            </View>
+            </Pressable>
 
             <View style={[styles.infoBox, styles.warningBox]}>
               <Icons name="alert-circle" size={20} color={Colors.primary["600"]} />
@@ -108,31 +122,33 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.xl,
   },
   title: {
-    marginBottom: Spacing.xs,
+    marginBottom: Spacing["2xs"],
+    color: Colors.text,
   },
   subtitle: {
-    opacity: 0.7,
-    fontSize: 16,
+    color: Colors.gray["500"],
+    fontSize: FontSizes.md,
   },
   cards: {
     gap: Spacing.lg,
   },
   card: {
     backgroundColor: Colors.white,
-    borderRadius: 12,
+    borderRadius: BorderRadius.xl, // More rounded
     padding: Spacing.lg,
     borderWidth: 1,
-    borderColor: Colors.primary["200"],
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    borderColor: Colors.gray["100"],
+    ...Shadows.md, // Soft shadow
+  },
+  pressedCard: {
+    opacity: 0.9,
+    transform: [{ scale: 0.98 }],
+    ...Shadows.sm, // Lower shadow on press
   },
   cardIcon: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 56,
+    height: 56,
+    borderRadius: BorderRadius.full,
     backgroundColor: Colors.primary["50"],
     alignItems: "center",
     justifyContent: "center",
@@ -140,28 +156,34 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     marginBottom: Spacing.xs,
+    color: Colors.text,
+    fontFamily: "fira-sans-semi-bold", // Explicit font or import Fonts later
+    fontSize: FontSizes.lg,
   },
   cardDescription: {
-    opacity: 0.7,
-    fontSize: 14,
+    color: Colors.gray["500"],
+    fontSize: FontSizes.sm,
+    lineHeight: 20,
   },
   infoBox: {
     flexDirection: "row",
     alignItems: "center",
     gap: Spacing.sm,
     padding: Spacing.md,
-    borderRadius: 8,
+    borderRadius: BorderRadius.lg,
     borderWidth: 1,
   },
   warningBox: {
-    backgroundColor: Colors.primary["50"],
-    borderColor: Colors.primary["300"],
+    backgroundColor: Colors.accent["500"] + "10", // 10% opacity
+    borderColor: Colors.accent["500"] + "30",
   },
   infoText: {
     flex: 1,
-    fontSize: 14,
-    color: Colors.primary["700"],
+    fontSize: FontSizes.sm,
+    color: Colors.gray["700"],
+    fontFamily: "fira-sans",
   },
 });
+
 
 export default HomeLayout;

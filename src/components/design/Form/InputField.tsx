@@ -1,7 +1,7 @@
 import isEmptyText from "@core/utils/isEmptyText";
 import FieldError from "@design/Form/FieldError";
 import Label from "@design/Form/Label";
-import { Colors, Fonts, FontSizes, Spacing } from "@style/theme";
+import { BorderRadius, Colors, Fonts, FontSizes, Shadows, Spacing } from "@style/theme";
 import { StyleProp, StyleSheet, TextInput, TextInputProps, View, ViewStyle } from "react-native";
 
 export type Props = TextInputProps & {
@@ -50,19 +50,21 @@ const InputField = ({
 const styles = StyleSheet.create({
   container: {
     width: "100%",
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.md,
   },
   background: {
     width: "100%",
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.gray["50"],
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.md,
-    borderRadius: Spacing.xs,
+    borderRadius: BorderRadius.md,
     borderWidth: 1,
-    borderColor: Colors.primary["100"],
+    borderColor: Colors.gray["200"],
+    ...Shadows.sm,
   },
   backgroundError: {
     borderColor: Colors.error["500"],
+    backgroundColor: Colors.error["50"],
   },
   input: {
     fontSize: FontSizes.default,

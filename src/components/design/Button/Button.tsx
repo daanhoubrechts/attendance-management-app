@@ -1,5 +1,5 @@
 import ThemedText from "@design/Typography/ThemedText";
-import { Colors, FontSizes, Spacing } from "@style/theme";
+import { BorderRadius, Colors, FontSizes, Shadows, Spacing } from "@style/theme";
 import { Href, Link } from "expo-router";
 import { Pressable, StyleProp, StyleSheet, TextStyle, View, ViewStyle } from "react-native";
 
@@ -50,13 +50,16 @@ const Button = ({ onPress, href, children, style, disabled = false }: HrefProps 
 
 const styles = StyleSheet.create({
   background: {
-    backgroundColor: Colors.primary["700"],
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: Spacing.xs,
+    backgroundColor: Colors.primary["500"], // Use 500 for better visibility
+    paddingHorizontal: Spacing.xl,
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.full, // Rounded pill shape
+    ...Shadows.md, // Add shadow
   },
   backgroundDisabled: {
     backgroundColor: Colors.gray["300"],
+    shadowOpacity: 0,
+    elevation: 0,
   },
   text: {
     textAlign: "center",
@@ -68,7 +71,8 @@ const styles = StyleSheet.create({
     color: Colors.text,
   },
   pressed: {
-    opacity: 0.9,
+    opacity: 0.8,
+    transform: [{ scale: 0.98 }],
   },
 });
 

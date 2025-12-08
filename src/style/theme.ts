@@ -1,38 +1,45 @@
 import { DefaultTheme } from "@react-navigation/native";
 
 const Primary = {
-  "50": "#f0f9ff",
-  "100": "#e0f2fe",
-  "200": "#bae6fd",
-  "300": "#7dd3fc",
-  "400": "#38bdf8",
-  "500": "#0ea5e9",
-  "600": "#0284c7",
-  "700": "#0369a1",
-  "800": "#075985",
-  "900": "#0c4a6e",
-  "950": "#082f49",
+  "50": "#fff7ed",
+  "100": "#ffedd5",
+  "200": "#fed7aa",
+  "300": "#fdba74",
+  "400": "#fb923c",
+  "500": "#f97316", // Orange 500
+  "600": "#ea580c",
+  "700": "#c2410c",
+  "800": "#9a3412",
+  "900": "#7c2d12",
+  "950": "#431407",
 };
 
 const Gray = {
-  50: "#fafafa",
-  100: "#f4f4f5",
-  200: "#e4e4e7",
-  300: "#d4d4d8",
-  400: "#a1a1aa",
-  500: "#71717a",
-  600: "#52525b",
-  700: "#3f3f46",
-  800: "#27272a",
-  900: "#18181b",
-  950: "#09090b",
+  "50": "#f8fafc",
+  "100": "#f1f5f9",
+  "200": "#e2e8f0",
+  "300": "#cbd5e1",
+  "400": "#94a3b8",
+  "500": "#64748b",
+  "600": "#475569",
+  "700": "#334155",
+  "800": "#1e293b",
+  "900": "#0f172a",
+  "950": "#020617",
 };
+
+const Accent = {
+  "500": "#14b8a6", // Teal 500
+};
+
+const White = "#ffffff";
 
 export const Colors = {
   primary: {
     ...Primary,
   },
   gray: { ...Gray },
+  accent: { ...Accent },
   error: {
     "50": "#fef2f2",
     "100": "#fee2e2",
@@ -46,12 +53,15 @@ export const Colors = {
     "900": "#7f1d1d",
     "950": "#450a0a",
   },
-  white: "#ffffff",
+  white: White,
+  transparent: "transparent",
 
-  text: Primary["950"],
-  lightText: Gray["400"],
-  headerText: Primary["50"],
-  ripple: "rgba(0, 0, 0, 0.1)",
+  text: Gray["900"],
+  lightText: Gray["500"],
+  headerText: White,
+  background: Gray["50"],
+  surface: White,
+  ripple: "rgba(249, 115, 22, 0.1)", // Orange ripple
 };
 
 export const Fonts = {
@@ -73,15 +83,47 @@ export const Spacing = {
   "5xl": 80,
 };
 
+export const BorderRadius = {
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 24,
+  full: 9999,
+};
+
+export const Shadows = {
+  sm: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  md: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 6,
+    elevation: 4,
+  },
+  lg: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.1,
+    shadowRadius: 15,
+    elevation: 10,
+  },
+};
+
 export const FontSizes = {
   xs: 12,
   sm: 14,
   default: 16,
   md: 18,
   lg: 20,
-  xl: 23,
-  xxl: 24,
-  xxxl: 28,
+  xl: 24,
+  xxl: 30,
+  xxxl: 36,
 };
 
 export const Theme = {
@@ -89,27 +131,37 @@ export const Theme = {
   colors: {
     ...DefaultTheme.colors,
     primary: Colors.primary["500"],
-    background: Colors.primary["50"],
-    card: Colors.primary["700"],
-    tint: Colors.primary["500"],
-    icon: Colors.primary["500"],
+    background: Colors.background,
+    card: Colors.surface,
+    text: Colors.text,
+    border: Colors.gray["200"],
+    notification: Colors.accent["500"],
   },
 };
 
 export const DefaultScreenOptions = {
-  tabBarStyle: {
-    backgroundColor: Colors.white,
+  headerStyle: {
+    backgroundColor: Colors.primary["500"],
+    shadowColor: "transparent",
+    elevation: 0,
   },
   headerTitleStyle: {
-    fontFamily: Fonts.regular,
+    fontFamily: Fonts.bold,
+    color: Colors.white,
+    fontSize: FontSizes.lg,
   },
-  headerRightContainerStyle: {
-    paddingRight: Spacing.md,
+  headerTintColor: Colors.white,
+  tabBarStyle: {
+    backgroundColor: Colors.surface,
+    borderTopColor: Colors.gray["200"],
+    height: 60,
+    paddingBottom: Spacing.xs,
+    paddingTop: Spacing.xs,
   },
   tabBarLabelStyle: {
     fontFamily: Fonts.regular,
-    fontSize: FontSizes.xs,
+    fontSize: 12,
   },
-  headerTintColor: Colors.white,
+  tabBarActiveTintColor: Colors.primary["500"],
   tabBarInactiveTintColor: Colors.gray["400"],
 };
