@@ -216,9 +216,10 @@ export async function getOrCreateLesson(
 }
 
 /**
- * Get all lessons for a specific date with classroom and class_group info
+ * Get all lessons for a specific date created by a specific docent
+ * Docenten zien alleen hun eigen lessen
  */
-export async function getLessonsByDate(date: string): Promise<LessonWithDetails[]> {
+export async function getLessonsByDate(date: string, docentId: string): Promise<LessonWithDetails[]> {
   const startOfDay = new Date(date);
   startOfDay.setHours(0, 0, 0, 0);
 
@@ -231,6 +232,7 @@ export async function getLessonsByDate(date: string): Promise<LessonWithDetails[
       classroom:classrooms(id, name),
       class_group:class_groups(id, name)
     `)
+    .eq("started_by", docentId) // Filter: alleen lessen van deze docent
     .gte("start_time", startOfDay.toISOString())
     .lte("start_time", endOfDay.toISOString())
     .order("start_time", { ascending: false });

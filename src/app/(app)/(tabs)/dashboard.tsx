@@ -10,6 +10,7 @@ import LoadingIndicator from "@design/Loading/LoadingIndicator";
 import ThemedText from "@design/Typography/ThemedText";
 import DefaultView from "@design/View/DefaultView";
 import Icons from "@expo/vector-icons/Feather";
+import useUser from "@functional/auth/useUser";
 import { Colors, Spacing } from "@style/theme";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -27,20 +28,22 @@ import { Calendar } from "react-native-calendars";
 // StudentAttendanceInfo wordt geïmporteerd uit api.lessons.ts
 
 const DashboardLayout = () => {
+  const user = useUser(); // Get current docent
   const [selectedDate, setSelectedDate] = useState(
     new Date().toISOString().split("T")[0]
   );
   const [expandedLesson, setExpandedLesson] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
-  // Fetch lessons for the selected date
+  // Fetch alleen lessen van DEZE docent voor de geselecteerde datum
   const {
     data: lessons,
     isLoading: isLoadingLessons,
     isFetching,
   } = useQuery({
-    queryKey: ["daily-lessons", selectedDate],
-    queryFn: () => getLessonsByDate(selectedDate),
+    queryKey: ["daily-lessons", selectedDate, user?.id],
+    queryFn: () => getLessonsByDate(selectedDate, user!.id),
+    enabled: !!user, // Alleen fetchen als user ingelogd is
     refetchInterval: 10000,
   });
 
