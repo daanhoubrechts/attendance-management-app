@@ -2,7 +2,7 @@ import { Tables } from "@core/network/supabase/database.types";
 
 export type Attendance = Tables<"attendances">;
 
-export type AttendanceStatus = "present" | "absent";
+export type AttendanceStatus = "present" | "absent" | "left_early";
 
 export type CreateAttendanceBody = {
   student_id: string;

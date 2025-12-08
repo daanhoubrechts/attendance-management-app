@@ -58,6 +58,16 @@ const TabLayout = () => {
         }}
       />
       
+      {/* Docent only: Start Les tab */}
+      <Tabs.Screen
+        name="startlesson"
+        options={{
+          title: "Les",
+          tabBarIcon: ({ color, size }) => <Icons size={size} name="play-circle" color={color} />,
+          href: isDocent ? "/startlesson" : null,
+        }}
+      />
+      
       <Tabs.Screen
         name="settings"
         options={{
