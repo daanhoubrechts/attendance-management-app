@@ -1,10 +1,10 @@
 import { getLessonById } from "@core/modules/lessons/api.lessons";
 import { API } from "@core/network/supabase/api";
 import {
-    Attendance,
-    AttendanceWithDetails,
-    CreateAttendanceBody,
-    UpdateAttendanceBody,
+  Attendance,
+  AttendanceWithDetails,
+  CreateAttendanceBody,
+  UpdateAttendanceBody,
 } from "./types.attendances";
 
 // Helper function to enrich attendances with classroom data
@@ -66,12 +66,16 @@ export const checkIn = async (
 };
 
 // Check-out: Update existing attendance record
-export const checkOut = async (attendanceId: string): Promise<Attendance> => {
+// If lessonActive is true, student is leaving early (lesson not ended yet)
+export const checkOut = async (
+  attendanceId: string,
+  lessonActive: boolean = false
+): Promise<Attendance> => {
   const { data, error } = await API.from("attendances")
     .update({
       check_out_time: new Date().toISOString(),
-      // Keep status as "present" since there's no "checked_out" status
-      // The check_out_time indicates the user has left
+      // If lesson is still active, mark as "left_early", otherwise keep as "present"
+      status: lessonActive ? "left_early" : "present",
     })
     .eq("id", attendanceId)
     .select()

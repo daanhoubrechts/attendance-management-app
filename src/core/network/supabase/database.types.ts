@@ -150,6 +150,7 @@ export type Database = {
           created_at: string
           end_time: string | null
           id: string
+          name: string | null
           start_time: string
           started_by: string
         }
@@ -159,6 +160,7 @@ export type Database = {
           created_at?: string
           end_time?: string | null
           id?: string
+          name?: string | null
           start_time?: string
           started_by: string
         }
@@ -168,6 +170,7 @@ export type Database = {
           created_at?: string
           end_time?: string | null
           id?: string
+          name?: string | null
           start_time?: string
           started_by?: string
         }

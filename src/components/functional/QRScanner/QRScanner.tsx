@@ -1,11 +1,11 @@
 import {
-  checkIn,
-  checkOut,
-  getCurrentAttendance,
+    checkIn,
+    checkOut,
+    getCurrentAttendance,
 } from "@core/modules/attendances/api.attendances";
 import { CreateAttendanceBody } from "@core/modules/attendances/types.attendances";
 import { getClassroomByQRCode } from "@core/modules/classrooms/api.classrooms";
-import { getOrCreateLesson } from "@core/modules/lessons/api.lessons";
+import { getActiveLessonForStudent } from "@core/modules/lessons/api.lessons";
 import { API } from "@core/network/supabase/api";
 import { isOnCampus } from "@core/utils/location";
 import Button from "@design/Button/Button";
@@ -16,9 +16,9 @@ import useUser from "@functional/auth/useUser";
 import { Colors, Spacing } from "@style/theme";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
-  BarcodeScanningResult,
-  CameraView,
-  useCameraPermissions,
+    BarcodeScanningResult,
+    CameraView,
+    useCameraPermissions,
 } from "expo-camera";
 import * as Location from "expo-location";
 import { useEffect, useState } from "react";
@@ -71,9 +71,13 @@ const QRScanner = ({ onClose }: QRScannerProps) => {
   });
 
   const checkOutMutation = useMutation({
-    mutationFn: (attendanceId: string) => checkOut(attendanceId),
-    onSuccess: () => {
-      Alert.alert("Check-out succesvol", "Je bent succesvol uitgecheckt!", [
+    mutationFn: ({ attendanceId, lessonActive }: { attendanceId: string; lessonActive: boolean }) =>
+      checkOut(attendanceId, lessonActive),
+    onSuccess: (_, variables) => {
+      const message = variables.lessonActive
+        ? "Je bent uitgecheckt, maar de les is nog bezig. Je status is 'te vroeg verlaten'."
+        : "Je bent succesvol uitgecheckt!";
+      Alert.alert("Check-out succesvol", message, [
         { text: "OK", onPress: onClose },
       ]);
     },
@@ -149,11 +153,53 @@ const QRScanner = ({ onClose }: QRScannerProps) => {
         return;
       }
 
-      const today = new Date().toISOString().split("T")[0];
-      const lessonId = await getOrCreateLesson(classroom.id, today, user.id);
-
       // Get fresh attendance data to avoid stale cache
       const currentAttendance = await getCurrentAttendance(user.id);
+
+      // If student is already checked in, handle check-out flow
+      if (currentAttendance && currentAttendance.status === "present") {
+        // Allow check-out regardless of lesson status
+        // Check if this is the same classroom they're checked into
+        const lessonForCheckout = await API.from("lessons")
+          .select("classroom_id")
+          .eq("id", currentAttendance.lesson_id)
+          .single();
+        
+        if (lessonForCheckout.data?.classroom_id === classroom.id) {
+          // Same location - check if lesson is still active
+          const lessonStatus = await API.from("lessons")
+            .select("end_time")
+            .eq("id", currentAttendance.lesson_id)
+            .single();
+          
+          const lessonActive = lessonStatus.data?.end_time === null;
+          checkOutMutation.mutate({ attendanceId: currentAttendance.id, lessonActive });
+          return;
+        } else {
+          // Different location - show error
+          Alert.alert(
+            "Je bent al ingecheckt",
+            "Je bent momenteel ingecheckt in een ander lokaal. Check eerst uit bij je vorige lokaal voordat je ergens anders kunt inchecken.",
+            [{ text: "OK", onPress: () => { setScanned(false); setProcessing(false); } }]
+          );
+          return;
+        }
+      }
+
+      // Check for active lesson for this student in this classroom
+      const activeLesson = await getActiveLessonForStudent(user.id, classroom.id);
+      
+      if (!activeLesson) {
+        Alert.alert(
+          "Geen actieve les",
+          "Er is geen actieve les voor jouw klas in dit lokaal. Wacht tot de docent de les start.",
+          [{ text: "OK", onPress: () => { setScanned(false); setProcessing(false); } }]
+        );
+        return;
+      }
+
+      const lessonId = activeLesson.id;
+      const today = new Date().toISOString().split("T")[0];
 
       // Check if there's already an attendance record for this lesson today
       const { data: existingTodayAttendance } = await API.from("attendances")
@@ -169,29 +215,7 @@ const QRScanner = ({ onClose }: QRScannerProps) => {
         )
         .maybeSingle();
 
-      if (currentAttendance && currentAttendance.status === "present") {
-        // Check if user is trying to scan the same location they're already in
-        if (currentAttendance.lesson_id === lessonId) {
-          // Same location - just check out
-          checkOutMutation.mutate(currentAttendance.id);
-        } else {
-          // Different location - show error and require manual checkout first
-          Alert.alert(
-            "Je bent al ingecheckt",
-            "Je bent momenteel ingecheckt in een ander lokaal. Check eerst uit bij je vorige lokaal voordat je ergens anders kunt inchecken.",
-            [
-              {
-                text: "OK",
-                onPress: () => {
-                  setScanned(false);
-                  setProcessing(false);
-                },
-              },
-            ]
-          );
-          return;
-        }
-      } else if (existingTodayAttendance) {
+      if (existingTodayAttendance) {
         // Check if student was marked absent by docent
         if (existingTodayAttendance.status === "absent") {
           Alert.alert(
@@ -232,7 +256,8 @@ const QRScanner = ({ onClose }: QRScannerProps) => {
           }
         } else {
           // User is still checked in to this lesson - check out
-          checkOutMutation.mutate(existingTodayAttendance.id);
+          // Lesson is still active since we found it via getActiveLessonForStudent
+          checkOutMutation.mutate({ attendanceId: existingTodayAttendance.id, lessonActive: true });
         }
       } else {
         // User is not checked in anywhere and no existing record for today - create new
