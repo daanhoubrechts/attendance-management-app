@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "my-app",
-    "slug": "my-app",
+    "name": "JDLM Studios",
+    "slug": "jdlm-studios",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "myapp",
+    "scheme": "jdlm-studios",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
