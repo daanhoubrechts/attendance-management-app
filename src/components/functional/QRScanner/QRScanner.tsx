@@ -7,6 +7,7 @@ import { CreateAttendanceBody } from "@core/modules/attendances/types.attendance
 import { getClassroomByQRCode } from "@core/modules/classrooms/api.classrooms";
 import { getOrCreateLesson } from "@core/modules/lessons/api.lessons";
 import { API } from "@core/network/supabase/api";
+import { isOnCampus } from "@core/utils/location";
 import Button from "@design/Button/Button";
 import ThemedText from "@design/Typography/ThemedText";
 import DefaultView from "@design/View/DefaultView";
@@ -19,6 +20,7 @@ import {
   CameraView,
   useCameraPermissions,
 } from "expo-camera";
+import * as Location from "expo-location";
 import { useEffect, useState } from "react";
 import { Alert, StyleSheet, TouchableOpacity, View } from "react-native";
 
@@ -32,11 +34,19 @@ const QRScanner = ({ onClose }: QRScannerProps) => {
   const [processing, setProcessing] = useState(false);
   const user = useUser();
 
-  // Automatically request permission when component mounts
+  // Automatically request camera and location permissions when component mounts
   useEffect(() => {
-    if (permission && !permission.granted && permission.canAskAgain) {
-      requestPermission();
-    }
+    const requestPermissions = async () => {
+      // Request camera permission
+      if (permission && !permission.granted && permission.canAskAgain) {
+        requestPermission();
+      }
+      
+      // Request location permission
+      await Location.requestForegroundPermissionsAsync();
+    };
+    
+    requestPermissions();
   }, [permission, requestPermission]);
 
   // Get active attendance to check if user is already checked in
@@ -102,22 +112,13 @@ const QRScanner = ({ onClose }: QRScannerProps) => {
     setProcessing(true);
 
     try {
-      // Find classroom by QR code
       const classroom = await getClassroomByQRCode(data);
 
       if (!classroom) {
         Alert.alert(
           "Ongeldige QR-code",
           "Deze QR-code wordt niet herkend als een geldige lokaal QR-code.",
-          [
-            {
-              text: "OK",
-              onPress: () => {
-                setScanned(false);
-                setProcessing(false);
-              },
-            },
-          ]
+          [{ text: "OK", onPress: () => { setScanned(false); setProcessing(false); } }]
         );
         return;
       }
@@ -127,7 +128,27 @@ const QRScanner = ({ onClose }: QRScannerProps) => {
         return;
       }
 
-      // Get or create a lesson for this classroom and today's date
+      // Locatiecheck: Is student op campus?
+      try {
+        const location = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+        
+        if (!isOnCampus(location.coords.latitude, location.coords.longitude)) {
+          Alert.alert(
+            "Niet op campus",
+            "Je moet op de campus zijn om in te checken.",
+            [{ text: "OK", onPress: () => { setScanned(false); setProcessing(false); } }]
+          );
+          return;
+        }
+      } catch {
+        Alert.alert(
+          "Locatie fout",
+          "Kon je locatie niet ophalen. Zorg dat locatieservices zijn ingeschakeld.",
+          [{ text: "OK", onPress: () => { setScanned(false); setProcessing(false); } }]
+        );
+        return;
+      }
+
       const today = new Date().toISOString().split("T")[0];
       const lessonId = await getOrCreateLesson(classroom.id, today, user.id);
 
