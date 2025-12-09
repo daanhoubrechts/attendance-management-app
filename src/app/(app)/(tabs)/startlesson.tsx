@@ -197,7 +197,7 @@ const StartLessonLayout = () => {
           <ThemedText style={styles.label}>Naam van de les (optioneel)</ThemedText>
           <TextInput
             style={styles.textInput}
-            placeholder="Bijv. Wiskunde H3"
+            placeholder="Bijv. Programming 6"
             placeholderTextColor={Colors.gray["400"]}
             value={lessonName}
             onChangeText={setLessonName}

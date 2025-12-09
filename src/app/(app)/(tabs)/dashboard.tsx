@@ -24,8 +24,7 @@ import {
 } from "react-native";
 import { Calendar } from "react-native-calendars";
 
-// Type voor student met attendance info (komt uit getStudentsForLesson)
-// StudentAttendanceInfo wordt geïmporteerd uit api.lessons.ts
+
 
 const DashboardLayout = () => {
   const user = useUser(); // Get current docent
@@ -47,14 +46,14 @@ const DashboardLayout = () => {
     refetchInterval: 10000,
   });
 
-  // Realtime subscription voor lessen
+
   useEffect(() => {
     const attendanceChannel = API.channel("attendances-realtime")
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "attendances" },
         () => {
-          // Invalidate lesson-students queries om studenten te herladen
+
           queryClient.invalidateQueries({
             queryKey: ["lesson-students"],
           });
@@ -98,7 +97,7 @@ const DashboardLayout = () => {
     },
   });
 
-  // Mutation to create attendance record for student not yet checked in
+
   const createAttendanceMutation = useMutation({
     mutationFn: (data: CreateAttendanceBody) => checkIn(data),
     onSuccess: () => {
@@ -285,9 +284,7 @@ const DashboardLayout = () => {
   );
 };
 
-// ============================================================
 // COMPONENT: LessonCard - Toont één les met alle studenten
-// ============================================================
 type LessonCardProps = {
   lesson: LessonWithDetails;
   expanded: boolean;
@@ -303,17 +300,14 @@ const LessonCard = ({
   onToggleStatus,
   getLessonDisplayName,
 }: LessonCardProps) => {
-  // SIMPEL: Gebruik getStudentsForLesson om alle studenten + status op te halen
-  // Deze functie combineert automatisch studenten met hun aanwezigheid
-  // Haal altijd studenten op zodat de teller in de header up-to-date is
-  // refetchInterval: elke 10 seconden automatisch verversen
+
   const { data: students, isLoading: isLoadingStudents } = useQuery({
     queryKey: ["lesson-students", lesson.id],
     queryFn: () => getStudentsForLesson(lesson.id),
-    refetchInterval: 10000, // Ververs elke 10 seconden voor live updates
+    refetchInterval: 10000,
   });
 
-  // Tel studenten per status voor de badges
+
   const presentCount = (students || []).filter((s) => s.status === "present").length;
   const absentCount = (students || []).filter((s) => s.status === "absent").length;
   const leftEarlyCount = (students || []).filter((s) => s.status === "left_early").length;
