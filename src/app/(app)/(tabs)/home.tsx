@@ -43,28 +43,28 @@ const HomeLayout = () => {
               onPress={() => router.push("/(app)/(tabs)/dashboard")}
             >
               <View style={styles.cardIcon}>
-                <Icons name="users" size={32} color={Colors.primary["500"]} />
-              </View>
-              <ThemedText type="subtitle" style={styles.cardTitle}>
-                Studenten Beheren
-              </ThemedText>
-              <ThemedText style={styles.cardDescription}>
-                Bekijk realtime aanwezigheden per lokaal en dag
-              </ThemedText>
-            </Pressable>
-
-            <Pressable
-              style={({ pressed }) => [styles.card, pressed && styles.pressedCard]}
-              onPress={() => router.push("/(app)/(tabs)/dashboard")}
-            >
-              <View style={styles.cardIcon}>
-                <Icons name="calendar" size={32} color={Colors.primary["500"]} />
+                <Icons name="bar-chart-2" size={32} color={Colors.primary["500"]} />
               </View>
               <ThemedText type="subtitle" style={styles.cardTitle}>
                 Dashboard
               </ThemedText>
               <ThemedText style={styles.cardDescription}>
-                Overzicht van alle check-ins vandaag
+                Bekijk realtime aanwezigheden per klas en dag
+              </ThemedText>
+            </Pressable>
+
+            <Pressable
+              style={({ pressed }) => [styles.card, pressed && styles.pressedCard]}
+              onPress={() => router.push("/(app)/(tabs)/startlesson")}
+            >
+              <View style={styles.cardIcon}>
+                <Icons name="play-circle" size={32} color={Colors.primary["500"]} />
+              </View>
+              <ThemedText type="subtitle" style={styles.cardTitle}>
+                Les Starten
+              </ThemedText>
+              <ThemedText style={styles.cardDescription}>
+                Start een nieuwe les voor je klas
               </ThemedText>
             </Pressable>
           </View>
@@ -134,16 +134,16 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: Colors.white,
-    borderRadius: BorderRadius.xl, // More rounded
+    borderRadius: BorderRadius.xl,
     padding: Spacing.lg,
     borderWidth: 1,
     borderColor: Colors.gray["100"],
-    ...Shadows.md, // Soft shadow
+    ...Shadows.md,
   },
   pressedCard: {
     opacity: 0.9,
     transform: [{ scale: 0.98 }],
-    ...Shadows.sm, // Lower shadow on press
+    ...Shadows.sm,
   },
   cardIcon: {
     width: 56,
@@ -157,7 +157,6 @@ const styles = StyleSheet.create({
   cardTitle: {
     marginBottom: Spacing.xs,
     color: Colors.text,
-    fontFamily: "fira-sans-semi-bold", // Explicit font or import Fonts later
     fontSize: FontSizes.lg,
   },
   cardDescription: {
@@ -174,14 +173,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   warningBox: {
-    backgroundColor: Colors.accent["500"] + "10", // 10% opacity
+    backgroundColor: Colors.accent["500"] + "10",
     borderColor: Colors.accent["500"] + "30",
   },
   infoText: {
     flex: 1,
     fontSize: FontSizes.sm,
     color: Colors.gray["700"],
-    fontFamily: "fira-sans",
   },
 });
 

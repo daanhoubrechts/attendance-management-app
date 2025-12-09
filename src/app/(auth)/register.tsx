@@ -110,7 +110,7 @@ const Register = () => {
               <InputField
                 label="Email"
                 name="email"
-                placeholder="john@doe.com"
+                placeholder="leon.smits@student.arteveldehs.be"
                 autoComplete="email"
                 keyboardType="email-address"
                 onChangeText={onChange}
