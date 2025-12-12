@@ -154,8 +154,8 @@ export const DefaultScreenOptions = {
   tabBarStyle: {
     backgroundColor: Colors.surface,
     borderTopColor: Colors.gray["200"],
-    height: 60,
-    paddingBottom: Spacing.xs,
+    height: 80,
+    paddingBottom: Spacing.xl,
     paddingTop: Spacing.xs,
   },
   tabBarLabelStyle: {
