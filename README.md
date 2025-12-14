@@ -1,50 +1,54 @@
-# Welcome to your Expo app 👋
+# JDLM Studios - Attendance Management System
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+React Native applicatie voor aanwezigheidsregistratie via QR-code scanning en locatieverificatie.
 
-## Get started
+## Team
 
-1. Install dependencies
+Groepsopdracht Programming 6 door **JDLM Studios**: Daan Houbrechts, Leon Smits, Jarn Tekin en Maxim Claeys.
 
-   ```bash
-   npm install
-   ```
+## Features
 
-2. Start the app
+- QR-Code scanning met GPS locatieverificatie
+- Docent dashboard met statistieken en student management
+- Student view met aanwezigheidshistoriek
+- Role-based authenticatie (student/docent)
+- Cross-platform (iOS, Android, Web)
 
-   ```bash
-   npx expo start
-   ```
+## Tech Stack
 
-In the output, you'll find options to open the app in a
+React Native, Expo, TypeScript, Supabase (PostgreSQL, Auth, RLS), TanStack Query, Expo Camera, Expo Location
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Setup
 
 ```bash
-npm run reset-project
+# Installatie
+git clone https://github.com/pgm-2526-programming-6/opdracht-1-hardware-jdlm-studios.git
+cd opdracht-1-hardware-jdlm-studios
+npm install
+
+# .env.local
+EXPO_PUBLIC_API_URL=jouw-supabase-url
+EXPO_PUBLIC_API_KEY=jouw-supabase-key
+
+# Database: voer scripts/sql/attendance_schema.sql uit in Supabase
+# QR-codes: npm run generate-qr
+
+# Run
+npm start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Database
 
-## Learn more
+Tabellen: `profiles`, `classrooms`, `classgroups`, `lessons`, `attendances`
 
-To learn more about developing your project with Expo, look at the following resources:
+RLS: studenten zien alleen eigen data, docenten hebben volledige toegang.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Scripts
 
-## Join the community
+- `npm start` - Development server
+- `npm run generate-qr` - Genereer QR-codes
+- `npm run supabase` - Fetch Supabase types
 
-Join our community of developers creating universal apps.
+---
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+**JDLM Studios - Programming 6, Artevelde Hogeschool Gent**
